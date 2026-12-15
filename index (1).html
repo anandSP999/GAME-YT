@@ -1,0 +1,3016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Puzzle Ratna 100 — Original Trivia &amp; Puzzle Challenge</title>
+
+    <style>
+        :root {
+            --bg-main: #0c061d;
+            --bg-panel: #190d38;
+            --bg-card: #241350;
+            --bg-card-alt: #140a2e;
+            --gold-bright: #fde047;
+            --gold-mid: #f59e0b;
+            --gold-deep: #b45309;
+            --accent-purple: #a855f7;
+            --accent-pink: #ec4899;
+            --ok-green: #10b981;
+            --err-red: #ef4444;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --border-gold: rgba(245, 158, 11, 0.42);
+        }
+
+        body.theme-royal-gold {
+            --bg-main: #170f02;
+            --bg-panel: #271904;
+            --bg-card: #382406;
+            --bg-card-alt: #1f1403;
+            --accent-purple: #f59e0b;
+            --accent-pink: #fbbf24;
+            --border-gold: rgba(253, 224, 71, 0.62);
+            background: radial-gradient(circle at top, #472907 0%, #1c1002 58%, #0c0601 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #271152 0%, #0e0722 58%, #060312 100%);
+            color: var(--text-primary);
+            min-height: 100dvh;
+            width: 100vw;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==================== 5-SECOND BRANDED SPLASH SCREEN ==================== */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: radial-gradient(circle at center, #31106e 0%, #120729 60%, #05020d 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        #splash-screen.hidden-splash {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .splash-crest {
+            width: 88px;
+            height: 88px;
+            border-radius: 26px;
+            background: linear-gradient(135deg, #fde047, #f59e0b, #ec4899);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 44px;
+            border: 2.5px solid #fef08a;
+            box-shadow: 0 0 34px rgba(245, 158, 11, 0.65);
+            margin-bottom: 16px;
+            animation: crestFloat 1.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes crestFloat {
+            from { transform: translateY(0) scale(1); }
+            to { transform: translateY(-7px) scale(1.04); }
+        }
+
+        .splash-heading {
+            font-size: clamp(1.45rem, 5vw, 2.25rem);
+            font-weight: 900;
+            background: linear-gradient(to right, #fef08a, #f59e0b, #fb7185);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .splash-sub {
+            font-size: clamp(0.95rem, 3.2vw, 1.2rem);
+            font-weight: 800;
+            color: #fde047;
+            letter-spacing: 0.6px;
+            margin-bottom: 12px;
+        }
+
+        .splash-author {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #f3e8ff;
+            background: rgba(168, 85, 247, 0.24);
+            border: 1px solid rgba(245, 158, 11, 0.48);
+            padding: 6px 18px;
+            border-radius: 999px;
+            margin-bottom: 24px;
+        }
+
+        .splash-loader {
+            width: 100%;
+            max-width: 340px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .splash-track {
+            width: 100%;
+            height: 12px;
+            background: rgba(15, 23, 42, 0.92);
+            border-radius: 999px;
+            border: 1.5px solid rgba(245, 158, 11, 0.55);
+            padding: 2px;
+            overflow: hidden;
+        }
+
+        .splash-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #f59e0b, #fde047, #ec4899);
+            transition: width 0.08s linear;
+        }
+
+        .splash-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        #btn-splash-skip {
+            margin-top: 18px;
+            background: rgba(253, 224, 71, 0.18);
+            border: 1.5px solid var(--gold-mid);
+            color: var(--gold-bright);
+            padding: 9px 22px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.84rem;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        #btn-splash-skip:active {
+            transform: scale(0.95);
+        }
+
+        /* ==================== TOP HEADER ==================== */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(14, 7, 34, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-gold);
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .brand-btn {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            cursor: pointer;
+        }
+
+        .brand-gem {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #f59e0b, #ec4899);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            border: 1.5px solid #fde047;
+            flex-shrink: 0;
+        }
+
+        .brand-name {
+            font-weight: 900;
+            font-size: 0.98rem;
+            background: linear-gradient(to right, #fde047, #f59e0b, #fb7185);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
+        }
+
+        .brand-tag {
+            font-size: 0.64rem;
+            color: var(--text-secondary);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .top-stats {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pill-stat {
+            background: rgba(36, 19, 80, 0.95);
+            border: 1px solid var(--border-gold);
+            border-radius: 999px;
+            padding: 5px 10px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--gold-bright);
+        }
+
+        .pill-plus {
+            background: #f59e0b;
+            color: #1e1b4b;
+            border-radius: 999px;
+            padding: 0 5px;
+            font-size: 0.72rem;
+            font-weight: 900;
+            margin-left: 2px;
+        }
+
+        .square-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: rgba(36, 19, 80, 0.95);
+            border: 1px solid rgba(168, 85, 247, 0.45);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .square-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* KBC Voice Narration Controls */
+        .voice-pill-btn {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(236, 72, 153, 0.32));
+            border: 1.5px solid var(--gold-mid);
+            border-radius: 999px;
+            padding: 5px 10px;
+            color: var(--gold-bright);
+            font-size: 0.75rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: transform 0.14s ease, box-shadow 0.2s ease;
+        }
+
+        .voice-pill-btn:active {
+            transform: scale(0.94);
+        }
+
+        .voice-pill-btn.speaking {
+            box-shadow: 0 0 14px rgba(253, 224, 71, 0.75);
+            border-color: #fef08a;
+        }
+
+        .voice-pill-btn.muted-voice {
+            background: rgba(30, 41, 59, 0.85);
+            border-color: rgba(148, 163, 184, 0.45);
+            color: #94a3b8;
+        }
+
+        .read-qa-btn {
+            background: rgba(245, 158, 11, 0.18);
+            border: 1px solid var(--gold-mid);
+            color: var(--gold-bright);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .read-qa-btn:active {
+            transform: scale(0.94);
+        }
+
+        /* ==================== MAIN CONTAINER & SCREENS ==================== */
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .view-screen {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            animation: screenFade 0.22s ease-out;
+        }
+
+        .view-screen.active {
+            display: flex;
+        }
+
+        @keyframes screenFade {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==================== HOME HUB ==================== */
+        .welcome-card {
+            background: linear-gradient(135deg, rgba(88, 28, 135, 0.78), rgba(25, 13, 56, 0.95));
+            border: 1.5px solid var(--border-gold);
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .welcome-card h2 {
+            font-size: clamp(1.15rem, 3.6vw, 1.5rem);
+            font-weight: 900;
+            color: #fff;
+            margin-bottom: 3px;
+        }
+
+        .welcome-card p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .home-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .action-chip-btn {
+            border: 1.5px solid #fde047;
+            border-radius: 12px;
+            padding: 9px 13px;
+            font-weight: 800;
+            font-size: 0.78rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: transform 0.14s ease;
+        }
+
+        .action-chip-btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-store-highlight {
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            color: #fff;
+            border-color: #f9a8d4;
+        }
+
+        .btn-daily-gold {
+            background: linear-gradient(135deg, #fde047, #f59e0b);
+            color: #1e1b4b;
+        }
+
+        .btn-daily-gold.claimed {
+            background: rgba(30, 41, 59, 0.85);
+            color: #94a3b8;
+            border-color: #475569;
+            cursor: default;
+        }
+
+        /* Floating +Coins Reward Popup on Right Answer */
+        #coin-burst-popup {
+            position: fixed;
+            top: 42%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.6);
+            background: linear-gradient(135deg, #fde047, #f59e0b);
+            color: #1e1b4b;
+            font-weight: 900;
+            font-size: 1.15rem;
+            padding: 10px 22px;
+            border-radius: 999px;
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 12px 30px rgba(245, 158, 11, 0.75);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 180;
+            white-space: nowrap;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+        }
+
+        #coin-burst-popup.active {
+            opacity: 1;
+            transform: translate(-50%, -95%) scale(1.08);
+        }
+
+        .modes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+        }
+
+        .mode-tile {
+            background: linear-gradient(160deg, var(--bg-card) 0%, var(--bg-card-alt) 100%);
+            border: 1.5px solid rgba(168, 85, 247, 0.38);
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            cursor: pointer;
+            transition: transform 0.18s ease, border-color 0.18s ease;
+        }
+
+        .mode-tile:hover {
+            transform: translateY(-2px);
+            border-color: var(--gold-mid);
+        }
+
+        .mode-tile:active {
+            transform: scale(0.98);
+        }
+
+        .mode-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .mode-emblem {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            flex-shrink: 0;
+        }
+
+        .mode-pill {
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.18);
+            color: var(--gold-bright);
+            border: 1px solid rgba(245, 158, 11, 0.42);
+        }
+
+        .mode-body h3 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .mode-body p {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            line-height: 1.35;
+        }
+
+        .mode-progress {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .mode-progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--gold-bright);
+        }
+
+        .bar-bg {
+            width: 100%;
+            height: 7px;
+            background: rgba(15, 23, 42, 0.85);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .bar-fg {
+            height: 100%;
+            background: linear-gradient(90deg, #f59e0b, #fde047);
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        /* ==================== 100-LEVEL SELECTOR ==================== */
+        .map-topbar {
+            background: rgba(36, 19, 80, 0.9);
+            border: 1px solid var(--border-gold);
+            border-radius: 16px;
+            padding: 10px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .nav-pill-btn {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            color: var(--gold-bright);
+            padding: 8px 13px;
+            border-radius: 11px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .nav-play-btn {
+            background: linear-gradient(135deg, #9333ea, #ec4899);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 11px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .levels-matrix {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 9px;
+            max-height: 68dvh;
+            overflow-y: auto;
+            padding: 4px 2px 20px 2px;
+        }
+
+        .lvl-cell {
+            aspect-ratio: 1 / 1;
+            border-radius: 13px;
+            background: linear-gradient(145deg, #281654, #160a33);
+            border: 1.5px solid rgba(245, 158, 11, 0.45);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            cursor: pointer;
+        }
+
+        .lvl-cell:active:not(.locked) {
+            transform: scale(0.94);
+        }
+
+        .lvl-cell.current {
+            background: linear-gradient(145deg, #f59e0b, #b45309);
+            border-color: #fef08a;
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.65);
+        }
+
+        .lvl-cell.current .lvl-digit {
+            color: #1e1b4b;
+        }
+
+        .lvl-cell.locked {
+            background: rgba(15, 23, 42, 0.65);
+            border-color: rgba(71, 85, 105, 0.4);
+            opacity: 0.58;
+            cursor: not-allowed;
+        }
+
+        .lvl-digit {
+            font-weight: 900;
+            font-size: 0.96rem;
+            color: #fff;
+        }
+
+        .lvl-star-row {
+            font-size: 0.58rem;
+            color: var(--gold-bright);
+        }
+
+        /* ==================== GAMEPLAY HUD & ARENAS ==================== */
+        .play-hud {
+            background: rgba(25, 13, 56, 0.94);
+            border: 1px solid var(--border-gold);
+            border-radius: 16px;
+            padding: 10px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .badge-level {
+            background: linear-gradient(135deg, #fde047, #f59e0b);
+            color: #1e1b4b;
+            font-weight: 900;
+            font-size: 0.82rem;
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+
+        .lifelines-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lifeline-btn {
+            background: rgba(46, 25, 94, 0.95);
+            border: 1.5px solid var(--gold-mid);
+            color: var(--gold-bright);
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .lifeline-btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        .timer-strip {
+            width: 100%;
+            height: 6px;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .timer-strip-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #10b981, #fde047, #ef4444);
+            transition: width 0.25s linear;
+        }
+
+        /* Quiz Arena */
+        .quiz-card {
+            background: linear-gradient(170deg, rgba(36, 19, 80, 0.96), rgba(16, 8, 38, 0.98));
+            border: 1.5px solid rgba(168, 85, 247, 0.45);
+            border-radius: 20px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .chip-cat {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: rgba(168, 85, 247, 0.22);
+            color: #e9d5ff;
+            border: 1px solid rgba(168, 85, 247, 0.5);
+        }
+
+        .emoji-clue-box {
+            font-size: clamp(1.75rem, 5.2vw, 2.5rem);
+            text-align: center;
+            background: rgba(11, 6, 24, 0.68);
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px dashed rgba(245, 158, 11, 0.48);
+            letter-spacing: 3px;
+        }
+
+        .q-prompt {
+            font-size: clamp(1rem, 3vw, 1.25rem);
+            font-weight: 800;
+            line-height: 1.4;
+            color: #fff;
+        }
+
+        .hint-drawer {
+            background: rgba(245, 158, 11, 0.14);
+            border-left: 3px solid var(--gold-mid);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            color: var(--gold-bright);
+            display: none;
+        }
+
+        /* Rewarded Ad Answer + Explanation Box */
+        .ad-unlock-banner {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 78, 59, 0.45));
+            border: 1.5px solid #10b981;
+            border-radius: 14px;
+            padding: 12px 14px;
+            color: #ecfdf5;
+            font-size: 0.84rem;
+            font-weight: 700;
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .ad-unlock-banner.visible {
+            display: flex;
+        }
+
+        .explain-box {
+            background: rgba(15, 23, 42, 0.65);
+            border-left: 3px solid #fde047;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #fef9c3;
+            line-height: 1.4;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+        }
+
+        .answer-opt {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1.5px solid rgba(148, 163, 184, 0.35);
+            color: #f8fafc;
+            padding: 13px 14px;
+            border-radius: 13px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.12s ease, border-color 0.12s ease;
+        }
+
+        .answer-opt:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .answer-opt.correct {
+            background: rgba(16, 185, 129, 0.3) !important;
+            border-color: #10b981 !important;
+            color: #a7f3d0 !important;
+        }
+
+        .answer-opt.wrong {
+            background: rgba(239, 68, 68, 0.3) !important;
+            border-color: #ef4444 !important;
+            color: #fecaca !important;
+        }
+
+        .answer-opt.eliminated {
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        .opt-tag {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: rgba(245, 158, 11, 0.22);
+            color: var(--gold-bright);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        /* ==================== SPOT IMAGE DIFFERENCE ARENA ==================== */
+        .diff-card {
+            background: linear-gradient(170deg, rgba(36, 19, 80, 0.96), rgba(16, 8, 38, 0.98));
+            border: 1.5px solid var(--border-gold);
+            border-radius: 18px;
+            padding: 12px;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .diff-card.active {
+            display: flex;
+        }
+
+        .diff-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .hearts-tag {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .dots-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .spot-dot {
+            width: 21px;
+            height: 21px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1.5px solid #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.68rem;
+            font-weight: 900;
+            color: transparent;
+        }
+
+        .spot-dot.found {
+            background: #10b981;
+            border-color: #a7f3d0;
+            color: #064e3b;
+        }
+
+        .twin-canvases {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 620px) {
+            .twin-canvases {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .pic-frame {
+            position: relative;
+            background: #0f172a;
+            border-radius: 13px;
+            overflow: hidden;
+            border: 2px solid rgba(245, 158, 11, 0.48);
+            aspect-ratio: 4 / 3;
+            cursor: crosshair;
+        }
+
+        .pic-frame canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .pic-tag {
+            position: absolute;
+            top: 7px;
+            left: 7px;
+            background: rgba(11, 6, 24, 0.8);
+            color: var(--gold-bright);
+            font-size: 0.66rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            pointer-events: none;
+        }
+
+        /* ==================== MODALS & TOAST ==================== */
+        #toast-msg {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%) translateY(24px);
+            background: linear-gradient(90deg, #9333ea, #db2777);
+            color: #fff;
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.82rem;
+            border: 1.5px solid #fde047;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.24s ease;
+            z-index: 160;
+            white-space: nowrap;
+        }
+
+        #toast-msg.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 3, 18, 0.88);
+            backdrop-filter: blur(8px);
+            z-index: 110;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-dialog {
+            width: 100%;
+            max-width: 420px;
+            background: linear-gradient(165deg, #251350, #110726);
+            border: 2px solid var(--gold-mid);
+            border-radius: 22px;
+            padding: 22px 18px;
+            text-align: center;
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.88);
+        }
+
+        .btn-gold-full {
+            width: 100%;
+            background: linear-gradient(135deg, #fde047, #f59e0b);
+            color: #1e1b4b;
+            border: none;
+            padding: 13px;
+            border-radius: 13px;
+            font-weight: 900;
+            font-size: 0.94rem;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.42);
+        }
+
+        .btn-gold-full:active {
+            transform: scale(0.97);
+        }
+
+        .btn-dark-full {
+            width: 100%;
+            background: rgba(30, 41, 59, 0.95);
+            color: #e2e8f0;
+            border: 1.5px solid rgba(148, 163, 184, 0.45);
+            padding: 11px;
+            border-radius: 13px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            margin-top: 9px;
+        }
+
+        .btn-dark-full:active {
+            transform: scale(0.97);
+        }
+
+        .btn-coin-unlock-full {
+            width: 100%;
+            background: linear-gradient(135deg, #7c3aed, #db2777);
+            color: #ffffff;
+            border: 1.5px solid #fde047;
+            padding: 12px;
+            border-radius: 13px;
+            font-weight: 900;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-top: 9px;
+            box-shadow: 0 6px 16px rgba(168, 85, 247, 0.38);
+        }
+
+        .btn-coin-unlock-full:active {
+            transform: scale(0.97);
+        }
+
+        /* Store Tabs & Cards */
+        .shop-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .shop-tab {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1.5px solid rgba(168, 85, 247, 0.35);
+            color: #cbd5e1;
+            padding: 8px;
+            border-radius: 11px;
+            font-weight: 800;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+
+        .shop-tab.active {
+            background: linear-gradient(135deg, #9333ea, #ec4899);
+            border-color: #fde047;
+            color: #fff;
+        }
+
+        .shop-items-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+            margin-bottom: 12px;
+            text-align: left;
+            max-height: 44dvh;
+            overflow-y: auto;
+        }
+
+        .shop-card {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1.5px solid rgba(168, 85, 247, 0.4);
+            border-radius: 14px;
+            padding: 11px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 7px;
+        }
+
+        .shop-buy-cta {
+            width: 100%;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #1e1b4b;
+            border: none;
+            border-radius: 9px;
+            padding: 7px;
+            font-weight: 900;
+            font-size: 0.76rem;
+            cursor: pointer;
+        }
+
+        /* AdSense Rewarded Video Overlay */
+        .ad-box {
+            width: 100%;
+            max-width: 400px;
+            background: #090d16;
+            border: 2px solid #38bdf8;
+            border-radius: 20px;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .ad-bar-top {
+            background: #1e293b;
+            padding: 9px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: #94a3b8;
+        }
+
+        .ad-badge-timer {
+            background: #0284c7;
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .ad-progress-track {
+            width: 100%;
+            height: 6px;
+            background: #1e293b;
+        }
+
+        .ad-progress-bar-fg {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #fde047);
+            transition: width 0.15s linear;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== 5-SECOND BRANDED SPLASH SCREEN ==================== -->
+    <div id="splash-screen">
+        <div class="splash-crest">💎</div>
+        <h1 class="splash-heading">Welcome to Guess &amp; Quiz</h1>
+        <div class="splash-sub">Bharat GK, Cinema, Visual &amp; Logic Challenge</div>
+        <div class="splash-author">Developed by Ganesh S Patil</div>
+
+        <div class="splash-loader">
+            <div class="splash-track">
+                <div class="splash-fill" id="splash-fill"></div>
+            </div>
+            <div class="splash-meta">
+                <span id="splash-status">Loading 400 Ratna Levels...</span>
+                <span id="splash-percent">0%</span>
+            </div>
+        </div>
+
+        <button id="btn-splash-skip" onclick="enterHomeFromSplash()">Enter Arena Now ▶</button>
+    </div>
+
+    <!-- ==================== TOP HEADER ==================== -->
+    <header>
+        <div class="brand-btn" onclick="goHome()">
+            <div class="brand-gem">💎</div>
+            <div>
+                <div class="brand-name">PUZZLE RATNA 100</div>
+                <div class="brand-tag">Guess &amp; Quiz • 400 Levels</div>
+            </div>
+        </div>
+
+        <div class="top-stats">
+            <button class="voice-pill-btn" id="hdr-voice-btn" onclick="cycleVoiceMode()" title="Switch KBC Voice Language (Hindi / English / Off)">
+                <span id="hdr-voice-txt">🎙️ Voice: Hindi</span>
+            </button>
+            <div class="pill-stat" title="Total Stars Earned">
+                <span>⭐</span>
+                <span id="hdr-stars">0</span>
+            </div>
+            <div class="pill-stat" onclick="openStore()" style="cursor:pointer;" title="Open Coin Store">
+                <span>🪙</span>
+                <span id="hdr-coins">250</span>
+                <span class="pill-plus">+</span>
+            </div>
+            <button class="square-btn" onclick="openStore()" title="Coin Store">🛒</button>
+            <button class="square-btn" id="btn-audio" onclick="toggleAudio()" title="Sound">🔊</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- ==================== SCREEN 1: HOME HUB ==================== -->
+        <section id="view-home" class="view-screen active">
+            <div class="welcome-card">
+                <div>
+                    <h2>Welcome to Guess &amp; Quiz! ✨</h2>
+                    <p>4 Modes × 100 Levels • Full Answer Explanations • Saved Progress</p>
+                </div>
+                <div class="home-actions">
+                    <button class="action-chip-btn btn-store-highlight" onclick="openStore()">
+                        <span>🛒</span>
+                        <span>Coin Store</span>
+                    </button>
+                    <button class="action-chip-btn" id="home-voice-btn" onclick="cycleVoiceMode()" style="background:rgba(36,19,80,0.95);color:#fde047;border-color:#f59e0b;">
+                        <span id="home-voice-txt">🎙️ KBC Voice: Hindi</span>
+                    </button>
+                    <button class="action-chip-btn btn-daily-gold" id="btn-daily" onclick="claimDailyCoins()">
+                        <span>🎁</span>
+                        <span id="txt-daily">+150 Daily Coins</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="modes-grid" id="home-modes-grid"></div>
+        </section>
+
+        <!-- ==================== SCREEN 2: 100-LEVEL SELECTOR ==================== -->
+        <section id="view-levels" class="view-screen">
+            <div class="map-topbar">
+                <button class="nav-pill-btn" onclick="goHome()">← Modes</button>
+                <div style="text-align:center;">
+                    <div id="map-heading" style="font-size:1rem;font-weight:900;color:#fde047;">Mode</div>
+                    <div id="map-sub" style="font-size:0.74rem;color:#cbd5e1;">Reached: Level 1 / 100</div>
+                </div>
+                <button class="nav-play-btn" onclick="playHighestUnlocked()">Play Current ▶</button>
+            </div>
+
+            <div class="levels-matrix" id="levels-matrix"></div>
+        </section>
+
+        <!-- ==================== SCREEN 3: GAMEPLAY ARENA ==================== -->
+        <section id="view-play" class="view-screen">
+            <div class="play-hud">
+                <button class="nav-pill-btn" onclick="returnToLevelMap()">← Levels</button>
+                <div class="badge-level" id="play-level-badge">Level 1 / 100</div>
+                <div class="lifelines-bar">
+                    <button class="lifeline-btn" id="btn-5050" onclick="activateFiftyFifty()">
+                        <span>✂️ 50/50</span>
+                        <span id="cost-5050">(40🪙)</span>
+                    </button>
+                    <button class="lifeline-btn" id="btn-hint" onclick="activateHint()">
+                        <span>🔍 Hint</span>
+                        <span id="cost-hint">(30🪙)</span>
+                    </button>
+                    <button class="lifeline-btn" id="btn-skip" onclick="activateSkipLevel()">
+                        <span>⏭️ Skip</span>
+                        <span>(80🪙)</span>
+                    </button>
+                </div>
+                <div class="timer-strip">
+                    <div class="timer-strip-fill" id="play-timer-fill"></div>
+                </div>
+            </div>
+
+            <!-- Multiple Choice Quiz Card (TMKOC, Bollywood, Brain Ratna) -->
+            <div class="quiz-card" id="arena-quiz">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                    <span class="chip-cat" id="quiz-cat">Trivia</span>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <button class="read-qa-btn" onclick="speakCurrentQuestionAndOptions(true)" title="Repeat Question & Options">🔊 Read Q&amp;A</button>
+                        <span style="font-size:0.76rem;font-weight:800;color:#fde047;" id="quiz-streak">🔥 Streak: 0</span>
+                    </div>
+                </div>
+                <div class="emoji-clue-box" id="quiz-clue" style="display:none;"></div>
+                <div class="q-prompt" id="quiz-question">Question text</div>
+                <div class="hint-drawer" id="quiz-hint-text"></div>
+
+                <!-- Rewarded Ad / Coin Answer + Full Explanation Banner -->
+                <div class="ad-unlock-banner" id="quiz-ad-banner">
+                    <div id="quiz-unlock-badge" style="color:#6ee7b7;font-size:0.74rem;text-transform:uppercase;">✅ Sahi Jawab &amp; Explanation Unlocked!</div>
+                    <div id="quiz-ad-answer-text" style="font-size:0.96rem;color:#fff;font-weight:900;"></div>
+                    <div class="explain-box" id="quiz-ad-explain-text"></div>
+                    <div style="font-size:0.73rem;color:#a7f3d0;">Neeche highlighted green answer par tap karke level clear karein!</div>
+                </div>
+
+                <div class="answers-grid" id="quiz-options"></div>
+            </div>
+
+            <!-- Spot Image Difference Card -->
+            <div class="diff-card" id="arena-diff">
+                <div class="diff-header-row">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <div style="font-size:0.84rem;font-weight:800;color:#fde047;" id="diff-title">Find 3 Differences</div>
+                        <button class="read-qa-btn" onclick="speakDiffInstruction(true)" title="Repeat Instructions">🔊 Voice</button>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="hearts-tag" id="diff-hearts">❤️❤️❤️</span>
+                        <div class="dots-row" id="diff-dots"></div>
+                    </div>
+                </div>
+
+                <!-- Rewarded Ad / Coin Difference Explanation Banner -->
+                <div class="ad-unlock-banner" id="diff-ad-banner">
+                    <div id="diff-unlock-badge" style="color:#6ee7b7;font-size:0.74rem;text-transform:uppercase;">✅ All Differences Highlighted &amp; Explained!</div>
+                    <div class="explain-box" id="diff-ad-explain-text"></div>
+                    <div style="font-size:0.73rem;color:#a7f3d0;">Yellow glowing circles par tap karke level complete karein!</div>
+                </div>
+
+                <div class="twin-canvases">
+                    <div class="pic-frame">
+                        <span class="pic-tag">ORIGINAL IMAGE</span>
+                        <canvas id="canvas-orig" width="480" height="360"></canvas>
+                    </div>
+                    <div class="pic-frame">
+                        <span class="pic-tag">SPOT DIFFERENCES</span>
+                        <canvas id="canvas-diff" width="480" height="360"></canvas>
+                    </div>
+                </div>
+                <div style="text-align:center;font-size:0.74rem;color:#cbd5e1;">
+                    Dono me se kisi bhi image par difference spot par tap karein!
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FLOATING +COINS BURST & TOAST -->
+    <div id="coin-burst-popup">+35 Coins 🪙</div>
+    <div id="toast-msg">Notification</div>
+
+    <!-- LEVEL CLEARED MODAL (WITH ANSWER EXPLANATION & COIN BREAKDOWN) -->
+    <div class="modal-overlay" id="modal-win">
+        <div class="modal-dialog">
+            <div style="font-size:2.4rem;">🏆</div>
+            <h2 style="font-size:1.4rem;font-weight:900;color:#fff;" id="win-heading">Level 1 Cleared!</h2>
+            <p style="font-size:0.8rem;color:#cbd5e1;margin-top:4px;" id="win-sub">Progress &amp; Coins Saved!</p>
+            <div style="font-size:2.1rem;margin:8px 0;letter-spacing:5px;" id="win-stars">⭐⭐⭐</div>
+            <div id="win-coin-breakdown" style="background:rgba(245,158,11,0.16);border:1px solid rgba(253,224,71,0.45);border-radius:11px;padding:7px 10px;font-size:0.78rem;font-weight:800;color:#fde047;margin-bottom:10px;">
+                Right Answer: +25 🪙 • Speed/Streak Bonus: +10 🪙
+            </div>
+            <div class="explain-box" id="win-explain-text" style="text-align:left;margin-bottom:12px;"></div>
+            <div style="display:flex;justify-content:center;gap:12px;margin:10px 0 16px 0;">
+                <div class="pill-stat" id="win-coins">+35 🪙</div>
+                <div class="pill-stat" id="win-time">⏱ 10s</div>
+            </div>
+            <button class="btn-gold-full" onclick="goNextLevel()">NEXT LEVEL ▶</button>
+        </div>
+    </div>
+
+    <!-- TIME OUT MODAL -->
+    <div class="modal-overlay" id="modal-timeout">
+        <div class="modal-dialog">
+            <div style="font-size:2.4rem;">⏳</div>
+            <h2 style="font-size:1.35rem;font-weight:900;color:#fca5a5;">Time's Up!</h2>
+            <p style="font-size:0.82rem;color:#cbd5e1;margin:8px 0 18px 0;">Samay khatam ho gaya! Jeetne ke liye phir se try karein.</p>
+            <button class="btn-gold-full" onclick="retryLevel()">RETRY LEVEL ↻</button>
+        </div>
+    </div>
+
+    <!-- WRONG ANSWER + GOOGLE ADSENSE REWARDED VIDEO + COIN UNLOCK MODAL -->
+    <div class="modal-overlay" id="modal-wrong">
+        <div class="modal-dialog">
+            <div style="font-size:2.4rem;" id="wrong-icon">❌</div>
+            <h2 style="font-size:1.35rem;font-weight:900;color:#fca5a5;" id="wrong-heading">Galat Jawab! (Wrong Answer)</h2>
+            <p style="font-size:0.82rem;color:#cbd5e1;margin:8px 0 14px 0;line-height:1.45;" id="wrong-desc">
+                Sahi jawab aur poora <strong>Explanation</strong> janne ke liye <strong>Ads Video</strong> dekhein, ya <strong>50 Coins</strong> use karke turant unlock karein, ya bina ad dekhe direct <strong>Retry Level</strong> karein!
+            </p>
+
+            <!-- Ad Load Failure Alert -->
+            <div id="ad-fail-notice" style="display:none;background:rgba(239,68,68,0.18);border:1px solid #ef4444;border-radius:11px;padding:9px 11px;margin-bottom:12px;text-align:left;">
+                <div style="font-size:0.8rem;font-weight:800;color:#fca5a5;">⚠️ Ad video load nahi hua!</div>
+                <div style="font-size:0.73rem;color:#fecaca;margin-top:2px;">
+                    Ad video load nahi hua! Aap <strong>'Try Again (Ad)'</strong> par click karke ad dobara load kar sakte hain, <strong>50 Coins</strong> se answer unlock kar sakte hain, ya bina ad dekhe <strong>'Retry Level'</strong> karke phir se khel sakte hain.
+                </div>
+            </div>
+
+            <button class="btn-gold-full" id="btn-ad-reveal" onclick="startRewardedAd('reveal')">
+                📺 Watch Ad to See Answer &amp; Explanation
+            </button>
+
+            <button class="btn-coin-unlock-full" id="btn-coin-reveal" onclick="unlockAnswerWithCoins()">
+                🪙 Unlock Answer with Coins (50 🪙)
+            </button>
+
+            <button class="btn-dark-full" onclick="retryLevel()">
+                🔄 Retry Level (Direct Play Again)
+            </button>
+
+
+        </div>
+    </div>
+
+    <!-- COIN STORE MODAL -->
+    <div class="modal-overlay" id="modal-store">
+        <div class="modal-dialog" style="max-width:440px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+                <h2 style="font-size:1.2rem;font-weight:900;color:#fde047;">🛒 Ratna Coin Store</h2>
+                <div class="pill-stat"><span>🪙</span><span id="store-coins">250</span></div>
+            </div>
+            <p style="font-size:0.76rem;color:#cbd5e1;margin-top:4px;">Purchase power-ups &amp; themes with coins or top up coins!</p>
+
+            <div class="shop-tabs">
+                <button class="shop-tab active" id="tab-power" onclick="switchShopTab('power')">⚡ Power-Ups &amp; Theme</button>
+                <button class="shop-tab" id="tab-packs" onclick="switchShopTab('packs')">🎁 Free Bonus Chests</button>
+            </div>
+
+            <div class="shop-items-grid" id="panel-power">
+                <div class="shop-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:1.35rem;">✂️</span>
+                        <span style="font-size:0.72rem;font-weight:800;color:#a7f3d0;" id="own-5050">Owned: 1</span>
+                    </div>
+                    <div>
+                        <div style="font-size:0.84rem;font-weight:800;">50/50 Lifeline</div>
+                        <div style="font-size:0.68rem;color:#94a3b8;">Removes 2 wrong options</div>
+                    </div>
+                    <button class="shop-buy-cta" onclick="purchaseItem('fiftyFifty', 60)">Buy (60 🪙)</button>
+                </div>
+
+                <div class="shop-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:1.35rem;">🔍</span>
+                        <span style="font-size:0.72rem;font-weight:800;color:#a7f3d0;" id="own-hint">Owned: 1</span>
+                    </div>
+                    <div>
+                        <div style="font-size:0.84rem;font-weight:800;">Hint Magnifier</div>
+                        <div style="font-size:0.68rem;color:#94a3b8;">Shows clue or diff spot</div>
+                    </div>
+                    <button class="shop-buy-cta" onclick="purchaseItem('hint', 50)">Buy (50 🪙)</button>
+                </div>
+
+                <div class="shop-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:1.35rem;">🛡️</span>
+                        <span style="font-size:0.72rem;font-weight:800;color:#a7f3d0;" id="own-shield">Owned: 1</span>
+                    </div>
+                    <div>
+                        <div style="font-size:0.84rem;font-weight:800;">Extra Heart Shield</div>
+                        <div style="font-size:0.68rem;color:#94a3b8;">+1 Life in Image Diff</div>
+                    </div>
+                    <button class="shop-buy-cta" onclick="purchaseItem('shield', 75)">Buy (75 🪙)</button>
+                </div>
+
+                <div class="shop-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:1.35rem;">👑</span>
+                        <span style="font-size:0.72rem;font-weight:800;color:#fde047;" id="own-theme">Locked</span>
+                    </div>
+                    <div>
+                        <div style="font-size:0.84rem;font-weight:800;">Royal Gold Theme</div>
+                        <div style="font-size:0.68rem;color:#94a3b8;">Luxury Gold UI Skin</div>
+                    </div>
+                    <button class="shop-buy-cta" id="btn-theme-action" onclick="toggleOrBuyTheme()">Unlock (300 🪙)</button>
+                </div>
+            </div>
+
+            <div class="shop-items-grid" id="panel-packs" style="display:none;">
+                <div class="shop-card">
+                    <div style="display:flex;justify-content:space-between;">
+                        <span style="font-size:1.35rem;">🪙</span>
+                        <span style="font-size:0.7rem;font-weight:800;color:#fde047;">FREE BONUS</span>
+                    </div>
+                    <div>
+                        <div style="font-size:0.88rem;font-weight:900;">+250 Coins</div>
+                        <div style="font-size:0.68rem;color:#94a3b8;">Watch Short Video</div>
+                    </div>
+                    <button class="shop-buy-cta" onclick="startRewardedAd('coins')">Watch &amp; Claim</button>
+                </div>
+
+                <div class="shop-card" style="border-color:#fde047;">
+                    <div style="display:flex;justify-content:space-between;">
+                        <span style="font-size:1.35rem;">💰</span>
+                        <span style="font-size:0.7rem;font-weight:800;color:#a7f3d0;">DAILY GIFT</span>
+                    </div>
+                    <div>
+                        <div style="font-size:0.88rem;font-weight:900;">+150 Coins</div>
+                        <div style="font-size:0.68rem;color:#94a3b8;">Daily Login Reward</div>
+                    </div>
+                    <button class="shop-buy-cta" onclick="claimDailyCoins(); refreshStoreUI();">Claim Daily</button>
+                </div>
+
+                <div class="shop-card" style="grid-column: span 2;">
+                    <div style="display:flex;justify-content:space-between;">
+                        <span style="font-size:1.4rem;">👑💎</span>
+                        <span style="font-size:0.7rem;font-weight:800;color:#f472b6;">EARN BY PLAYING</span>
+                    </div>
+                    <div>
+                        <div style="font-size:0.92rem;font-weight:900;">Up to +35 Coins Every Level!</div>
+                        <div style="font-size:0.7rem;color:#94a3b8;">Clear any of the 400 levels fast to earn instant bonus coins!</div>
+                    </div>
+                    <button class="shop-buy-cta" onclick="closeStore()">Play &amp; Earn Now ▶</button>
+                </div>
+            </div>
+
+            <button class="btn-gold-full" onclick="startRewardedAd('coins')">
+                📺 Watch Rewarded Ad (+200 Free Coins)
+            </button>
+            <button class="btn-dark-full" onclick="closeStore()">Close Store</button>
+        </div>
+    </div>
+
+    <!-- PACK PURCHASE CONFIRMATION MODAL -->
+    <div class="modal-overlay" id="modal-pack-confirm" style="z-index:130;">
+        <div class="modal-dialog">
+            <div style="font-size:2.3rem;">💳</div>
+            <h2 style="font-size:1.25rem;font-weight:900;color:#fde047;" id="pack-confirm-title">Confirm Coin Pack</h2>
+            <p style="font-size:0.8rem;color:#cbd5e1;margin:8px 0 16px 0;" id="pack-confirm-desc">
+                Credit 500 Coins for ₹10.
+            </p>
+            <button class="btn-gold-full" onclick="completePackPurchase()">✅ Confirm &amp; Add Coins</button>
+            <button class="btn-dark-full" onclick="closePackConfirm()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- GOOGLE ADSENSE REWARDED VIDEO PLAYER OVERLAY -->
+    <div class="modal-overlay" id="modal-ad-player" style="z-index:140;">
+        <div class="ad-box">
+            <div class="ad-bar-top">
+                <span>Rewarded Bonus Video</span>
+                <span class="ad-badge-timer" id="ad-timer-text">Reward in 3s</span>
+            </div>
+            <div class="ad-progress-track">
+                <div class="ad-progress-bar-fg" id="ad-bar-fg"></div>
+            </div>
+            <div style="padding:26px 18px;display:flex;flex-direction:column;align-items:center;gap:11px;">
+                <div style="font-size:2.8rem;">🎬</div>
+                <div style="font-size:1rem;font-weight:900;color:#fde047;">Guess &amp; Quiz Sponsor Video</div>
+                <p style="font-size:0.78rem;color:#cbd5e1;line-height:1.4;" id="ad-player-caption">
+                    Video poora hone par Sahi Jawab aur Explanation unlock ho jayega!
+                </p>
+                <div id="ad-claim-wrap" style="display:none;width:100%;margin-top:4px;">
+                    <button class="btn-gold-full" onclick="claimAdReward()">✅ Claim Reward Now!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. WEB AUDIO API SOUND EFFECTS (100% Self-Contained, Zero External Files)
+         * ============================================================================
+         */
+        let audioEnabled = true;
+        let audioCtx = null;
+
+        function playTone(type) {
+            if (!audioEnabled) return;
+            try {
+                if (!audioCtx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) audioCtx = new AC();
+                }
+                if (!audioCtx) return;
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const now = audioCtx.currentTime;
+                if (type === 'tap') {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.type = 'sine';
+                    o.frequency.setValueAtTime(520, now);
+                    o.frequency.exponentialRampToValueAtTime(780, now + 0.06);
+                    g.gain.setValueAtTime(0.11, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                    o.connect(g); g.connect(audioCtx.destination);
+                    o.start(now); o.stop(now + 0.08);
+                } else if (type === 'ok') {
+                    [587.33, 880].forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.frequency.setValueAtTime(freq, now + idx * 0.08);
+                        g.gain.setValueAtTime(0.15, now + idx * 0.08);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.18);
+                        o.connect(g); g.connect(audioCtx.destination);
+                        o.start(now + idx * 0.08); o.stop(now + idx * 0.08 + 0.2);
+                    });
+                } else if (type === 'err') {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.type = 'sawtooth';
+                    o.frequency.setValueAtTime(195, now);
+                    o.frequency.linearRampToValueAtTime(110, now + 0.24);
+                    g.gain.setValueAtTime(0.14, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                    o.connect(g); g.connect(audioCtx.destination);
+                    o.start(now); o.stop(now + 0.27);
+                } else if (type === 'win') {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.frequency.setValueAtTime(freq, now + idx * 0.09);
+                        g.gain.setValueAtTime(0.17, now + idx * 0.09);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.25);
+                        o.connect(g); g.connect(audioCtx.destination);
+                        o.start(now + idx * 0.09); o.stop(now + idx * 0.09 + 0.27);
+                    });
+                }
+            } catch (e) { /* Safe ignore in restricted frames */ }
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            document.getElementById('btn-audio').textContent = audioEnabled ? '🔊' : '🔇';
+            if (!audioEnabled) stopKbcSpeech();
+            if (audioEnabled) playTone('tap');
+        }
+
+        /**
+         * ============================================================================
+         * 1B. KBC-STYLE AUTOMATIC TEXT-TO-SPEECH (HINDI & ENGLISH) NARRATION ENGINE
+         * ============================================================================
+         */
+        let availableVoices = [];
+        let speechRunId = 0;
+
+        function refreshSpeechVoices() {
+            try {
+                if ('speechSynthesis' in window) {
+                    availableVoices = window.speechSynthesis.getVoices() || [];
+                }
+            } catch (e) { /* Ignore restricted sandbox */ }
+        }
+
+        if ('speechSynthesis' in window) {
+            refreshSpeechVoices();
+            window.speechSynthesis.onvoiceschanged = refreshSpeechVoices;
+        }
+
+        function stopKbcSpeech() {
+            speechRunId++;
+            try {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+            } catch (e) { /* Ignore */ }
+            const hdrBtn = document.getElementById('hdr-voice-btn');
+            if (hdrBtn) hdrBtn.classList.remove('speaking');
+        }
+
+        function pickBestVoice(langPref) {
+            if (!availableVoices.length) refreshSpeechVoices();
+            if (langPref === 'hi') {
+                return availableVoices.find(v => /hi[-_]IN/i.test(v.lang))
+                    || availableVoices.find(v => /hindi/i.test(v.name))
+                    || availableVoices.find(v => /en[-_]IN/i.test(v.lang))
+                    || null;
+            }
+            return availableVoices.find(v => /en[-_]IN/i.test(v.lang))
+                || availableVoices.find(v => /en[-_](GB|US)/i.test(v.lang))
+                || availableVoices.find(v => /^en/i.test(v.lang))
+                || null;
+        }
+
+        function cleanTextForSpeech(raw) {
+            return String(raw || '')
+                .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
+                .replace(/\[Level\s*\d+\]/gi, '')
+                .replace(/→/g, ' to ')
+                .replace(/×/g, ' multiplied by ')
+                .replace(/÷/g, ' divided by ')
+                .replace(/❓/g, ' question mark ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function speakKbcUtterance(text, onEndCallback) {
+            if (!audioEnabled || state.voiceLang === 'off') return;
+            if (!('speechSynthesis' in window)) return;
+
+            try {
+                window.speechSynthesis.cancel();
+                const currentId = ++speechRunId;
+                const utter = new SpeechSynthesisUtterance(cleanTextForSpeech(text));
+                const isHindi = state.voiceLang === 'hi';
+                utter.lang = isHindi ? 'hi-IN' : 'en-IN';
+                const chosenVoice = pickBestVoice(state.voiceLang);
+                if (chosenVoice) utter.voice = chosenVoice;
+
+                // Dramatic KBC Quizmaster cadence
+                utter.rate = isHindi ? 0.96 : 0.98;
+                utter.pitch = isHindi ? 0.95 : 1.0;
+                utter.volume = 1.0;
+
+                const hdrBtn = document.getElementById('hdr-voice-btn');
+                utter.onstart = () => {
+                    if (currentId === speechRunId && hdrBtn) hdrBtn.classList.add('speaking');
+                };
+                utter.onend = () => {
+                    if (hdrBtn) hdrBtn.classList.remove('speaking');
+                    if (currentId === speechRunId && typeof onEndCallback === 'function') {
+                        onEndCallback();
+                    }
+                };
+                utter.onerror = () => {
+                    if (hdrBtn) hdrBtn.classList.remove('speaking');
+                };
+
+                window.speechSynthesis.speak(utter);
+            } catch (e) { /* Safe fallback if blocked */ }
+        }
+
+        function cycleVoiceMode() {
+            const order = ['hi', 'en', 'off'];
+            const nextIdx = (order.indexOf(state.voiceLang) + 1) % order.length;
+            state.voiceLang = order[nextIdx];
+            saveState();
+            stopKbcSpeech();
+
+            if (state.voiceLang === 'hi') {
+                showToast('🎙️ KBC Voice: Hindi Activated');
+                speakKbcUtterance('Namaskar! KBC Hindi Voice chalu ho gayi hai.');
+            } else if (state.voiceLang === 'en') {
+                showToast('🎙️ KBC Voice: English Activated');
+                speakKbcUtterance('Welcome! KBC English quizmaster voice is now active.');
+            } else {
+                showToast('🔇 KBC Voice Off');
+            }
+        }
+
+        function speakCurrentQuestionAndOptions(forceReplay = false) {
+            if (!session.quiz || session.modeId === 'difference') return;
+            if (state.voiceLang === 'off' && !forceReplay) return;
+
+            const q = session.quiz;
+            const lvl = session.level;
+            const opts = q.options;
+
+            if (state.voiceLang === 'hi') {
+                const script = `Sawal number ${lvl}. ${q.question}. Aapke options hain: Option A, ${opts[0]}. Option B, ${opts[1]}. Option C, ${opts[2]}. Aur Option D, ${opts[3]}.`;
+                speakKbcUtterance(script);
+            } else {
+                const script = `Question number ${lvl}. ${q.question}. Your options are: Option A, ${opts[0]}. Option B, ${opts[1]}. Option C, ${opts[2]}. And Option D, ${opts[3]}.`;
+                speakKbcUtterance(script);
+            }
+        }
+
+        function speakDiffInstruction(forceReplay = false) {
+            if (!session.diff || session.modeId !== 'difference') return;
+            if (state.voiceLang === 'off' && !forceReplay) return;
+
+            const count = session.diff.totalDiffs;
+            const lvl = session.level;
+            if (state.voiceLang === 'hi') {
+                speakKbcUtterance(`Level ${lvl}. Dono tasveeron ko dhyan se dekhiye aur ${count} antar pehchan kar un par tap kijiye.`);
+            } else {
+                speakKbcUtterance(`Level ${lvl}. Compare both pictures carefully and tap all ${count} visual differences.`);
+            }
+        }
+
+        function speakOutcomeAndExplanation(isCorrect) {
+            if (state.voiceLang === 'off') return;
+            const isDiff = session.modeId === 'difference';
+
+            if (isDiff) {
+                const exp = session.diff ? session.diff.explain : '';
+                if (state.voiceLang === 'hi') {
+                    const prefix = isCorrect
+                        ? 'Shabash! Aapne saare antar bilkul sahi pehchane!'
+                        : 'Ohho! Saare chances khatam ho gaye.';
+                    speakKbcUtterance(`${prefix} ${exp}`);
+                } else {
+                    const prefix = isCorrect
+                        ? 'Brilliant! You spotted every difference!'
+                        : 'Oh no! You ran out of chances.';
+                    speakKbcUtterance(`${prefix} ${exp}`);
+                }
+                return;
+            }
+
+            const q = session.quiz;
+            if (!q) return;
+            const letters = ['A', 'B', 'C', 'D'];
+            const rightLetter = letters[q.answerIndex];
+            const rightText = q.options[q.answerIndex];
+
+            if (state.voiceLang === 'hi') {
+                if (isCorrect) {
+                    speakKbcUtterance(`Sahi jawab! Bahut badhiya, Option ${rightLetter}, ${rightText}, bilkul sahi uttar hai. ${q.explain}`);
+                } else {
+                    speakKbcUtterance(`Ohho! Yeh galat jawab hai. Sahi jawab janne ke liye video ad dekhein, 50 coins use karein, ya dobara try karein.`);
+                }
+            } else {
+                if (isCorrect) {
+                    speakKbcUtterance(`Correct answer! Well played, Option ${rightLetter}, ${rightText}, is the right answer. ${q.explain}`);
+                } else {
+                    speakKbcUtterance(`Oh no! That is the wrong answer. Watch a short video ad, use 50 coins to reveal the answer, or retry the level.`);
+                }
+            }
+        }
+
+        function speakUnlockedAnswerExplanation() {
+            if (state.voiceLang === 'off') return;
+            if (session.modeId === 'difference' && session.diff) {
+                const msg = state.voiceLang === 'hi'
+                    ? `Saare antar unlock ho gaye hain. ${session.diff.explain}`
+                    : `All differences are now highlighted. ${session.diff.explain}`;
+                speakKbcUtterance(msg);
+            } else if (session.quiz) {
+                const q = session.quiz;
+                const letters = ['A', 'B', 'C', 'D'];
+                const msg = state.voiceLang === 'hi'
+                    ? `Sahi jawab hai Option ${letters[q.answerIndex]}, ${q.options[q.answerIndex]}. ${q.explain}`
+                    : `The correct answer is Option ${letters[q.answerIndex]}, ${q.options[q.answerIndex]}. ${q.explain}`;
+                speakKbcUtterance(msg);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 2. PERSISTENT SAVE DATA (localStorage with safe sandbox memory fallback)
+         * ============================================================================
+         */
+        const SAVE_KEY = 'puzzle_ratna_100_ganesh_v3';
+
+        const GAME_MODES = [
+            {
+                id: 'tmkoc',
+                title: 'Bharat Culture & GK Trivia',
+                desc: 'Festivals, monuments, heritage, food, rivers & famous facts of India across 100 levels!',
+                icon: '🇮🇳',
+                bg: 'linear-gradient(135deg, #f59e0b, #ea580c)'
+            },
+            {
+                id: 'bollywood',
+                title: 'Bollywood Cinema Guess',
+                desc: 'Decode movie emojis, iconic dialogues, characters & blockbusters in 100 cinema levels!',
+                icon: '🎬',
+                bg: 'linear-gradient(135deg, #ec4899, #8b5cf6)'
+            },
+            {
+                id: 'difference',
+                title: 'Spot Image Difference',
+                desc: 'Compare side-by-side illustrated scenes and tap all hidden visual changes across 100 levels!',
+                icon: '🔎',
+                bg: 'linear-gradient(135deg, #10b981, #0284c7)'
+            },
+            {
+                id: 'brain',
+                title: 'Brain & Logic Ratna',
+                desc: 'Number patterns, emoji math equations, BODMAS logic & riddles across 100 brain levels!',
+                icon: '🧠',
+                bg: 'linear-gradient(135deg, #6366f1, #a855f7)'
+            }
+        ];
+
+        let state = {
+            coins: 250,
+            dailyDate: '',
+            voiceLang: 'hi',
+            themeUnlocked: false,
+            themeActive: false,
+            bag: { fiftyFifty: 1, hint: 1, shield: 1 },
+            modes: {
+                tmkoc: { unlocked: 1, stars: {} },
+                bollywood: { unlocked: 1, stars: {} },
+                difference: { unlocked: 1, stars: {} },
+                brain: { unlocked: 1, stars: {} }
+            }
+        };
+
+        function loadState() {
+            try {
+                const raw = window.localStorage.getItem(SAVE_KEY);
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    state.coins = typeof p.coins === 'number' ? p.coins : 250;
+                    state.dailyDate = p.dailyDate || '';
+                    state.voiceLang = ['hi', 'en', 'off'].includes(p.voiceLang) ? p.voiceLang : 'hi';
+                    state.themeUnlocked = Boolean(p.themeUnlocked);
+                    state.themeActive = Boolean(p.themeActive);
+                    state.bag = {
+                        fiftyFifty: (p.bag && typeof p.bag.fiftyFifty === 'number') ? p.bag.fiftyFifty : 1,
+                        hint: (p.bag && typeof p.bag.hint === 'number') ? p.bag.hint : 1,
+                        shield: (p.bag && typeof p.bag.shield === 'number') ? p.bag.shield : 1
+                    };
+                    ['tmkoc', 'bollywood', 'difference', 'brain'].forEach(k => {
+                        if (p.modes && p.modes[k]) {
+                            state.modes[k] = {
+                                unlocked: Math.max(1, Math.min(100, p.modes[k].unlocked || 1)),
+                                stars: p.modes[k].stars || {}
+                            };
+                        }
+                    });
+                }
+            } catch (e) { /* Sandboxed iframe fallback */ }
+            applyThemeClass();
+        }
+
+        function saveState() {
+            try {
+                window.localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+            } catch (e) { /* Sandboxed iframe fallback */ }
+            syncHeaderAndDailyUI();
+        }
+
+        function applyThemeClass() {
+            if (state.themeUnlocked && state.themeActive) {
+                document.body.classList.add('theme-royal-gold');
+            } else {
+                document.body.classList.remove('theme-royal-gold');
+            }
+        }
+
+        function syncHeaderAndDailyUI() {
+            document.getElementById('hdr-coins').textContent = state.coins;
+            let totalStars = 0;
+            Object.values(state.modes).forEach(m => {
+                Object.values(m.stars).forEach(s => { totalStars += s; });
+            });
+            document.getElementById('hdr-stars').textContent = totalStars;
+
+            const today = new Date().toDateString();
+            const dailyBtn = document.getElementById('btn-daily');
+            const dailyTxt = document.getElementById('txt-daily');
+            if (state.dailyDate === today) {
+                dailyBtn.classList.add('claimed');
+                dailyTxt.textContent = 'Daily Claimed ✓';
+            } else {
+                dailyBtn.classList.remove('claimed');
+                dailyTxt.textContent = '+150 Daily Coins';
+            }
+
+            document.getElementById('cost-5050').textContent = state.bag.fiftyFifty > 0 ? `(${state.bag.fiftyFifty} Free)` : '(40🪙)';
+            document.getElementById('cost-hint').textContent = state.bag.hint > 0 ? `(${state.bag.hint} Free)` : '(30🪙)';
+
+            const hdrVoiceBtn = document.getElementById('hdr-voice-btn');
+            const hdrVoiceTxt = document.getElementById('hdr-voice-txt');
+            const homeVoiceTxt = document.getElementById('home-voice-txt');
+            if (hdrVoiceBtn && hdrVoiceTxt) {
+                hdrVoiceBtn.classList.toggle('muted-voice', state.voiceLang === 'off');
+                if (state.voiceLang === 'hi') {
+                    hdrVoiceTxt.textContent = '🎙️ Voice: Hindi';
+                    if (homeVoiceTxt) homeVoiceTxt.textContent = '🎙️ KBC Voice: Hindi';
+                } else if (state.voiceLang === 'en') {
+                    hdrVoiceTxt.textContent = '🎙️ Voice: English';
+                    if (homeVoiceTxt) homeVoiceTxt.textContent = '🎙️ KBC Voice: English';
+                } else {
+                    hdrVoiceTxt.textContent = '🔇 Voice: Off';
+                    if (homeVoiceTxt) homeVoiceTxt.textContent = '🔇 KBC Voice: Off';
+                }
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 3. SPLASH SCREEN & HOME / LEVEL MAP NAVIGATION
+         * ============================================================================
+         */
+        let splashClosed = false;
+        let currentMapMode = 'tmkoc';
+        let session = {
+            modeId: 'tmkoc',
+            level: 1,
+            maxTime: 30,
+            timeLeft: 30,
+            timer: null,
+            locked: false,
+            adRevealed: false,
+            streak: 0,
+            hearts: 3,
+            quiz: null,
+            diff: null
+        };
+
+        function runSplashLoader() {
+            const fill = document.getElementById('splash-fill');
+            const pct = document.getElementById('splash-percent');
+            const status = document.getElementById('splash-status');
+            let progress = 0;
+
+            const stepTimer = setInterval(() => {
+                if (splashClosed) {
+                    clearInterval(stepTimer);
+                    return;
+                }
+                progress = Math.min(100, progress + 2.5);
+                if (fill) fill.style.width = `${progress}%`;
+                if (pct) pct.textContent = `${Math.round(progress)}%`;
+                if (status) {
+                    if (progress > 75) status.textContent = 'Preparing KBC Hindi/English Voice...';
+                    else if (progress > 40) status.textContent = 'Loading Bharat GK, Cinema & Visual Challenges...';
+                }
+                if (progress >= 100) {
+                    clearInterval(stepTimer);
+                    setTimeout(enterHomeFromSplash, 200);
+                }
+            }, 115);
+        }
+
+        function enterHomeFromSplash() {
+            if (splashClosed) return;
+            splashClosed = true;
+            document.getElementById('splash-screen').classList.add('hidden-splash');
+            refreshSpeechVoices();
+            if (state.voiceLang === 'hi') {
+                speakKbcUtterance('Welcome to Guess and Quiz! Khelne ke liye apna pasandeeda mode chuniye.');
+            } else if (state.voiceLang === 'en') {
+                speakKbcUtterance('Welcome to Guess and Quiz! Choose a game mode to begin.');
+            }
+        }
+
+        function showView(viewId) {
+            clearInterval(session.timer);
+            stopKbcSpeech();
+            document.querySelectorAll('.view-screen').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+        }
+
+        function goHome() {
+            playTone('tap');
+            renderHomeCards();
+            showView('view-home');
+        }
+
+        function returnToLevelMap() {
+            playTone('tap');
+            openLevelMap(session.modeId);
+        }
+
+        function claimDailyCoins() {
+            const today = new Date().toDateString();
+            if (state.dailyDate === today) {
+                showToast('🎁 Daily reward already claimed today!');
+                return;
+            }
+            state.dailyDate = today;
+            state.coins += 150;
+            saveState();
+            playTone('win');
+            triggerCoinBurst(150);
+            showToast('🎁 +150 Daily Bonus Coins Credited!');
+        }
+
+        function renderHomeCards() {
+            const grid = document.getElementById('home-modes-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            GAME_MODES.forEach(mode => {
+                const mData = state.modes[mode.id] || { unlocked: 1, stars: {} };
+                const clearedCount = Object.keys(mData.stars).length;
+                const pct = Math.min(100, Math.round((clearedCount / 100) * 100));
+
+                const card = document.createElement('div');
+                card.className = 'mode-tile';
+                card.innerHTML = `
+                    <div class="mode-header">
+                        <div class="mode-emblem" style="background:${mode.bg}">${mode.icon}</div>
+                        <span class="mode-pill">Level ${mData.unlocked} / 100</span>
+                    </div>
+                    <div class="mode-body">
+                        <h3>${mode.title}</h3>
+                        <p>${mode.desc}</p>
+                    </div>
+                    <div class="mode-progress">
+                        <div class="mode-progress-text">
+                            <span>Cleared: ${clearedCount}/100</span>
+                            <span>${pct}%</span>
+                        </div>
+                        <div class="bar-bg"><div class="bar-fg" style="width:${pct}%"></div></div>
+                    </div>
+                `;
+                card.onclick = () => {
+                    playTone('tap');
+                    openLevelMap(mode.id);
+                };
+                grid.appendChild(card);
+            });
+        }
+
+        function openLevelMap(modeId) {
+            currentMapMode = modeId;
+            const modeMeta = GAME_MODES.find(m => m.id === modeId) || GAME_MODES[0];
+            const mData = state.modes[modeId] || { unlocked: 1, stars: {} };
+
+            document.getElementById('map-heading').textContent = `${modeMeta.icon} ${modeMeta.title}`;
+            document.getElementById('map-sub').textContent = `Unlocked: Level ${mData.unlocked} / 100`;
+
+            const matrix = document.getElementById('levels-matrix');
+            matrix.innerHTML = '';
+
+            for (let lvl = 1; lvl <= 100; lvl++) {
+                const isUnlocked = lvl <= mData.unlocked;
+                const earnedStars = mData.stars[lvl] || 0;
+                const cell = document.createElement('div');
+                cell.className = `lvl-cell ${lvl === mData.unlocked ? 'current' : ''} ${!isUnlocked ? 'locked' : ''}`;
+                cell.innerHTML = `
+                    <div class="lvl-digit">${isUnlocked ? lvl : '🔒'}</div>
+                    <div class="lvl-star-row">${isUnlocked ? ('⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars)) : 'Locked'}</div>
+                `;
+                if (isUnlocked) {
+                    cell.onclick = () => {
+                        playTone('tap');
+                        startLevel(modeId, lvl);
+                    };
+                }
+                matrix.appendChild(cell);
+            }
+
+            showView('view-levels');
+        }
+
+        function playHighestUnlocked() {
+            const mData = state.modes[currentMapMode] || { unlocked: 1 };
+            startLevel(currentMapMode, mData.unlocked);
+        }
+
+        /**
+         * ============================================================================
+         * 4. QUESTION BANKS & 100-LEVEL PROCEDURAL GENERATOR (TMKOC, BOLLYWOOD, BRAIN)
+         * ============================================================================
+         */
+        const TMKOC_BANK = [
+            { q: "Bharat ka Rashtriya Khel aur sabse lokpriya Festival of Lights kaunsa hai?", opts: ["Diwali", "Holi", "Navratri", "Pongal"], ans: 0, hint: "Is tyohar par ghar mein diye aur rangoli sajayi jaati hai.", exp: "Diwali (Deepavali) Bharat ka sabse prasiddh 'Festival of Lights' hai jo andhere par ujaale ki jeet ka prateek hai." },
+            { q: "Taj Mahal kis shehar aur kis nadi ke kinare sthit hai?", opts: ["Agra (Yamuna)", "Delhi (Ganga)", "Jaipur (Chambal)", "Varanasi (Ganga)"], ans: 0, hint: "Yeh Uttar Pradesh mein hai aur duniya ke 7 ajoobon mein shamil hai.", exp: "Taj Mahal Uttar Pradesh ke Agra shehar mein Yamuna nadi ke kinare sthit hai." },
+            { q: "Bharat ke kis shehar ko 'Pink City' (Gulabi Nagari) kaha jaata hai?", opts: ["Jaipur", "Udaipur", "Jodhpur", "Bikaner"], ans: 0, hint: "Yeh Rajasthan ki rajdhani hai.", exp: "Rajasthan ki rajdhani Jaipur ko uski gulabi rang ki historic imaraton ke kaaran 'Pink City' kaha jaata hai." },
+            { q: "Garba aur Dandiya kis rajya ka sabse prasiddh lok nritya (folk dance) hai?", opts: ["Gujarat", "Punjab", "Maharashtra", "Kerala"], ans: 0, hint: "Navratri ke dauran is rajya mein har jagah Garba khela jaata hai.", exp: "Garba aur Dandiya Raas Gujarat ke sabse lokpriya parivarik aur sanskritik lok nritya hain." },
+            { q: "Bharat ka Rashtriya Pashu (National Animal) kaunsa hai?", opts: ["Royal Bengal Tiger", "Asiatic Lion", "Indian Elephant", "Snow Leopard"], ans: 0, hint: "Sundarbans ke jangalon mein paaya jaata hai.", exp: "Royal Bengal Tiger (Bagh) Bharat ka Rashtriya Pashu hai." },
+            { q: "ISRO ka mukhyalaya (Headquarters) kis shehar mein sthit hai?", opts: ["Bengaluru", "Mumbai", "Hyderabad", "Ahmedabad"], ans: 0, hint: "Is shehar ko Bharat ki 'Silicon Valley' bhi kehte hain.", exp: "Indian Space Research Organisation (ISRO) ka mukhyalaya Karnataka ki rajdhani Bengaluru mein hai." },
+            { q: "Kumbh Mela har 12 saal mein kin pavitra nadiyon ke sangam par lagta hai?", opts: ["Prayagraj (Triveni Sangam)", "Surat (Tapi)", "Kolkata (Hooghly)", "Chennai (Kaveri)"], ans: 0, hint: "Yahan Ganga, Yamuna aur adrishya Saraswati ka milan hota hai.", exp: "Prayagraj ke Triveni Sangam par duniya ka sabse bada sanskritik samagam Kumbh Mela aayojit hota hai." },
+            { q: "Bharat mein 'Missile Man of India' ke naam se kinhe jaana jaata hai?", opts: ["Dr. A.P.J. Abdul Kalam", "Dr. Homi Bhabha", "Dr. Vikram Sarabhai", "C.V. Raman"], ans: 0, hint: "Woh Bharat ke 11ve Rashtrapati bhi rahe hain.", exp: "Mahan vaigyanik aur poorv Rashtrapati Dr. A.P.J. Abdul Kalam ko 'Missile Man of India' kaha jaata hai." },
+            { q: "Statue of Unity kis mahan neta ko samarpit hai aur kahan sthit hai?", opts: ["Sardar Vallabhbhai Patel (Gujarat)", "Subhas Chandra Bose (Kolkata)", "Mahatma Gandhi (Porbandar)", "Bhagat Singh (Punjab)"], ans: 0, hint: "Yeh Narmada nadi ke kinare Kevadia mein duniya ki sabse oonchi pratima hai.", exp: "182 meter oonchi Statue of Unity Gujarat ke Kevadia mein 'Iron Man' Sardar Vallabhbhai Patel ko samarpit hai." },
+            { q: "South India ka prasiddh harvest festival 'Pongal' mukhya roop se kis rajya mein manaya jaata hai?", opts: ["Tamil Nadu", "Punjab", "Assam", "Odisha"], ans: 0, hint: "Chennai is rajya ki rajdhani hai.", exp: "Pongal Tamil Nadu ka sabse bada 4-divasiya harvest (fasal) tyohar hai." },
+            { q: "Bharat ka Rashtriya Pakshi (National Bird) kaunsa hai?", opts: ["Indian Peacock (Mor)", "Indian Eagle", "Flamingo", "Kingfisher"], ans: 0, hint: "Baarish ke mausam mein yeh apne rang-birange pankh failakar naachta hai.", exp: "Indian Peacock (Mayur / Mor) Bharat ka Rashtriya Pakshi hai." },
+            { q: "Hawa Mahal aur Amer Fort kis Bharatiya rajya ki shaan hain?", opts: ["Rajasthan", "Madhya Pradesh", "Himachal Pradesh", "Goa"], ans: 0, hint: "Thar Desert bhi isi rajya mein sthit hai.", exp: "Hawa Mahal aur Amer Fort Rajasthan ki virasat aur sthapatya kala ke adbhut udaharan hain." }
+        ];
+
+        const BOLLYWOOD_BANK = [
+            { clue: "🚂👫🌾🎶", q: "Is emoji clue se blockbuster Bollywood movie pehchaniye:", opts: ["Dilwale Dulhania Le Jayenge", "Chennai Express", "Jab We Met", "Veer-Zaara"], ans: 0, hint: "Raj aur Simran ki Europe aur Punjab ki prem kahani.", exp: "Train, sarson ke khet aur Raj-Simran ki kahani 1995 ki iconic film 'Dilwale Dulhania Le Jayenge' (DDLJ) hai." },
+            { clue: "👽📻🚲🌍", q: "Gola se aaye alien ki is superhit movie ka naam kya hai?", opts: ["PK", "Koi... Mil Gaya", "Krrish", "Jaadu"], ans: 0, hint: "Aamir Khan haath mein transistor radio lekar ghoomte hain.", exp: "2014 ki film 'PK' mein Aamir Khan ek alien ka kirdar nibhate hain jo apna remote kho deta hai." },
+            { clue: "🎓3️⃣👨‍🎓📸", q: "Engineering college ke 3 doston ki is iconic film ko pehchaniye:", opts: ["3 Idiots", "Chhichhore", "Student of the Year", "Munna Bhai MBBS"], ans: 0, hint: "Rancho, Farhan aur Raju — 'All Izz Well!'", exp: "'3 Idiots' (2009) Rancho, Farhan aur Raju ki engineering college life aur dosti par aadharit hai." },
+            { clue: "🥊🤼‍♀️🏅🇮🇳", q: "Mahavir Singh Phogat aur unki betiyon ki kushti par bani movie kaunsi hai?", opts: ["Dangal", "Sultan", "Mary Kom", "Bhaag Milkha Bhaag"], ans: 0, hint: "'Mhaari chhoriyan chhoron se kam hain ke?'", exp: "'Dangal' (2016) wrestler Mahavir Singh Phogat aur Geeta-Babita Phogat ki asli kahani par bani hai." },
+            { clue: "👑⚔️🐘❓", q: "'Katappa ne Bahubali ko kyun maara?' — Yeh kis movie series ka sawal hai?", opts: ["Baahubali", "RRR", "KGF", "Padmaavat"], ans: 0, hint: "Mahishmati samrajya ki kahani.", exp: "S.S. Rajamouli ki 'Baahubali: The Beginning' aur 'Baahubali 2: The Conclusion' ne poore desh mein yeh sawal mashhoor kiya." },
+            { clue: "🏥🩺🤗🌸", q: "'Jaadu Ki Jhappi' kis famous Bollywood character ka style hai?", opts: ["Munna Bhai MBBS", "Circuit", "PK", "Sanju"], ans: 0, hint: "Sanjay Dutt medical college mein admission lete hain.", exp: "'Munna Bhai M.B.B.S.' (2003) mein Munna Bhai sabko 'Jaadu Ki Jhappi' dekar khush karte hain." },
+            { clue: "🏏🏆🇮🇳1️⃣9️⃣8️⃣3️⃣", q: "1983 Cricket World Cup jeet par bani Bollywood film ka naam kya hai?", opts: ["83", "MS Dhoni: The Untold Story", "Lagaan", "Chak De! India"], ans: 0, hint: "Ranveer Singh ne Kapil Dev ka role nibhaya hai.", exp: "Film '83' (2021) Kapil Dev ki kaptani mein Bharat ki pehli Cricket World Cup jeet ko darshati hai." },
+            { clue: "👮‍♂️🕶️🦁💥", q: "'Aata Majhi Satakli' kis police officer ka mashhoor dialogue hai?", opts: ["Bajirao Singham", "Chulbul Pandey", "Simmba", "Sooryavanshi"], ans: 0, hint: "Ajay Devgn ka iconic cop character.", exp: "Rohit Shetty ki film 'Singham' mein Inspector Bajirao Singham (Ajay Devgn) yeh dialogue bolte hain." }
+        ];
+
+        function generateQuizQuestion(modeId, level) {
+            if (modeId === 'tmkoc') {
+                const item = TMKOC_BANK[(level - 1) % TMKOC_BANK.length];
+                const prefix = level > TMKOC_BANK.length ? `Round ${Math.ceil(level / TMKOC_BANK.length)}: ` : '';
+                return {
+                    category: 'Bharat Culture & GK',
+                    clue: '',
+                    question: prefix + item.q,
+                    options: [...item.opts],
+                    answerIndex: item.ans,
+                    hint: item.hint,
+                    explain: item.exp
+                };
+            }
+
+            if (modeId === 'bollywood') {
+                const item = BOLLYWOOD_BANK[(level - 1) % BOLLYWOOD_BANK.length];
+                return {
+                    category: 'Bollywood Cinema',
+                    clue: item.clue,
+                    question: item.q,
+                    options: [...item.opts],
+                    answerIndex: item.ans,
+                    hint: item.hint,
+                    explain: item.exp
+                };
+            }
+
+            // Brain & Logic Ratna (100 unique deterministic math/pattern puzzles)
+            const kind = level % 4;
+            if (kind === 1) {
+                const start = level * 2 + 1;
+                const step = (level % 5) + 3;
+                const seq = [start, start + step, start + step * 2, start + step * 3];
+                const ansVal = start + step * 4;
+                const opts = [String(ansVal), String(ansVal + step), String(ansVal - 2), String(ansVal + 3)];
+                return {
+                    category: 'Number Sequence',
+                    clue: `🔢 ${seq.join('  →  ')}  →  ❓`,
+                    question: `Is number series mein agla number kaunsa aayega?`,
+                    options: opts,
+                    answerIndex: 0,
+                    hint: `Har agle number mein +${step} joda ja raha hai.`,
+                    explain: `Is series mein har baar +${step} add ho raha hai: ${seq[3]} + ${step} = ${ansVal}.`
+                };
+            } else if (kind === 2) {
+                const a = (level % 9) + 4;
+                const b = (level % 7) + 3;
+                const ansVal = a * b + a;
+                const opts = [String(ansVal - b), String(ansVal), String(ansVal + a), String(a * b)];
+                return {
+                    category: 'Smart Algebra',
+                    clue: `💎 ${a} × ${b} + ${a} = ❓`,
+                    question: `BODMAS rule ke hisab se sahi uttar chuniye:`,
+                    options: opts,
+                    answerIndex: 1,
+                    hint: `Pehle ${a} × ${b} (= ${a * b}) guna karein, phir ${a} jodein.`,
+                    explain: `BODMAS ke anusar pehle multiplication hota hai: (${a} × ${b}) + ${a} = ${a * b} + ${a} = ${ansVal}.`
+                };
+            } else if (kind === 3) {
+                const apple = (level % 6) + 5;
+                const star = (level % 4) + 2;
+                const ansVal = apple + star * 2;
+                const opts = [String(apple + star), String(ansVal + 4), String(ansVal), String(apple * 2)];
+                return {
+                    category: 'Emoji Equation',
+                    clue: `🍎 + 🍎 = ${apple * 2}  |  ⭐ + ⭐ = ${star * 2}`,
+                    question: `Toh bataiye: 🍎 + ⭐ + ⭐ kitna hoga?`,
+                    options: opts,
+                    answerIndex: 2,
+                    hint: `Ek 🍎 = ${apple} aur ek ⭐ = ${star} hai.`,
+                    explain: `Yahan 🍎 = ${apple} aur ⭐ = ${star} hai. Isliye ${apple} + ${star} + ${star} = ${ansVal}.`
+                };
+            } else {
+                const base = (level % 12) + 3;
+                const ansVal = base * base;
+                const opts = [String(ansVal - 4), String(base * 2), String(ansVal + 5), String(ansVal)];
+                return {
+                    category: 'Square Logic',
+                    clue: `📐 2→4, 3→9, 4→16, ${base}→❓`,
+                    question: `Agar har number apne square se juda hai, toh ${base} ka man kya hoga?`,
+                    options: opts,
+                    answerIndex: 3,
+                    hint: `${base} ko ${base} se multiply (${base} × ${base}) karein.`,
+                    explain: `Har number ka square (varg) nikala gaya hai: ${base} × ${base} = ${ansVal}.`
+                };
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 5. SPOT IMAGE DIFFERENCE ENGINE (DUAL HTML5 CANVAS ILLUSTRATED SCENES)
+         * ============================================================================
+         */
+        function generateDiffScene(level) {
+            const totalDiffs = Math.min(6, 3 + Math.floor((level - 1) / 25));
+            const palettes = [
+                { skyTop: '#1e1b4b', skyBot: '#7e22ce', ground: '#15803d', sun: '#fde047' },
+                { skyTop: '#0c4a6e', skyBot: '#0284c7', ground: '#ca8a04', sun: '#fef08a' },
+                { skyTop: '#4c0519', skyBot: '#be123c', ground: '#166534', sun: '#fdba74' },
+                { skyTop: '#064e3b', skyBot: '#059669', ground: '#334155', sun: '#fde047' }
+            ];
+            const pal = palettes[(level - 1) % palettes.length];
+
+            const spots = [
+                { x: 95, y: 72, r: 28, shape: 'star', c1: '#fde047', c2: '#38bdf8', label: 'Aasman ka sitara' },
+                { x: 385, y: 68, r: 30, shape: 'cloud', c1: '#ffffff', c2: '#f472b6', label: 'Badal ka rang' },
+                { x: 145, y: 215, r: 32, shape: 'house', c1: '#f97316', c2: '#22c55e', label: 'Ghar ki khidki' },
+                { x: 325, y: 225, r: 32, shape: 'tree', c1: '#ef4444', c2: '#facc15', label: 'Ped ka phal' },
+                { x: 240, y: 295, r: 30, shape: 'gem', c1: '#a855f7', c2: '#10b981', label: 'Zameen ka ratna' },
+                { x: 75, y: 290, r: 28, shape: 'flower', c1: '#ec4899', c2: '#38bdf8', label: 'Phool ka rang' }
+            ];
+
+            const items = spots.map((s, idx) => ({
+                ...s,
+                isDiff: idx < totalDiffs,
+                found: false
+            }));
+
+            const diffLabels = items.filter(i => i.isDiff).map(i => i.label).join(', ');
+            return {
+                palette: pal,
+                totalDiffs,
+                items,
+                explain: `Is tasveer mein ${totalDiffs} antar hain: ${diffLabels}.`
+            };
+        }
+
+        function drawSceneOnCanvas(canvasId, diffState, isModified) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas || !diffState) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const pal = diffState.palette;
+
+            // Sky Gradient
+            const grad = ctx.createLinearGradient(0, 0, 0, h * 0.68);
+            grad.addColorStop(0, pal.skyTop);
+            grad.addColorStop(1, pal.skyBot);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h * 0.68);
+
+            // Sun / Moon
+            ctx.fillStyle = pal.sun;
+            ctx.beginPath();
+            ctx.arc(240, 74, 30, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Distant Hills
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.68);
+            ctx.quadraticCurveTo(130, 130, 260, h * 0.68);
+            ctx.quadraticCurveTo(370, 145, w, h * 0.68);
+            ctx.fill();
+
+            // Ground
+            ctx.fillStyle = pal.ground;
+            ctx.fillRect(0, h * 0.68, w, h * 0.32);
+
+            // House Base
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillRect(105, 175, 84, 72);
+            ctx.fillStyle = '#b91c1c';
+            ctx.beginPath();
+            ctx.moveTo(96, 175);
+            ctx.lineTo(147, 132);
+            ctx.lineTo(198, 175);
+            ctx.closePath();
+            ctx.fill();
+
+            // Tree Base
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(316, 200, 18, 52);
+            ctx.fillStyle = '#16a34a';
+            ctx.beginPath();
+            ctx.arc(325, 185, 36, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Interactive Difference Spots
+            diffState.items.forEach(item => {
+                const useAlt = isModified && item.isDiff;
+                ctx.fillStyle = useAlt ? item.c2 : item.c1;
+
+                ctx.beginPath();
+                if (item.shape === 'cloud') {
+                    ctx.arc(item.x - 12, item.y, 14, 0, Math.PI * 2);
+                    ctx.arc(item.x + 8, item.y - 4, 16, 0, Math.PI * 2);
+                    ctx.arc(item.x + 22, item.y + 3, 12, 0, Math.PI * 2);
+                } else if (item.shape === 'house') {
+                    ctx.rect(item.x - 13, item.y - 13, 26, 26);
+                } else {
+                    ctx.arc(item.x, item.y, 14, 0, Math.PI * 2);
+                }
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Highlight Circle when Found or Revealed via Coin/Ad
+                if (item.found || (session.adRevealed && item.isDiff)) {
+                    ctx.strokeStyle = item.found ? '#10b981' : '#fde047';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.arc(item.x, item.y, item.r, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            });
+        }
+
+        function renderDiffView() {
+            const d = session.diff;
+            if (!d) return;
+            const foundCount = d.items.filter(i => i.isDiff && i.found).length;
+            document.getElementById('diff-title').textContent = `Find ${d.totalDiffs} Differences (${foundCount}/${d.totalDiffs})`;
+            document.getElementById('diff-hearts').textContent = '❤️'.repeat(Math.max(0, session.hearts)) + '🖤'.repeat(Math.max(0, 3 - session.hearts));
+
+            const dotsRow = document.getElementById('diff-dots');
+            dotsRow.innerHTML = '';
+            for (let i = 0; i < d.totalDiffs; i++) {
+                const dot = document.createElement('div');
+                dot.className = `spot-dot ${i < foundCount ? 'found' : ''}`;
+                dot.textContent = '✓';
+                dotsRow.appendChild(dot);
+            }
+
+            drawSceneOnCanvas('canvas-orig', d, false);
+            drawSceneOnCanvas('canvas-diff', d, true);
+        }
+
+        function onCanvasClick(e, canvasEl) {
+            if (session.locked || session.modeId !== 'difference' || !session.diff) return;
+            const rect = canvasEl.getBoundingClientRect();
+            const scaleX = canvasEl.width / rect.width;
+            const scaleY = canvasEl.height / rect.height;
+            const cx = (e.clientX - rect.left) * scaleX;
+            const cy = (e.clientY - rect.top) * scaleY;
+
+            const hit = session.diff.items.find(it => it.isDiff && !it.found && Math.hypot(cx - it.x, cy - it.y) <= it.r + 10);
+            if (hit) {
+                hit.found = true;
+                playTone('ok');
+                renderDiffView();
+                const remaining = session.diff.items.filter(it => it.isDiff && !it.found).length;
+                if (remaining === 0) {
+                    session.locked = true;
+                    clearInterval(session.timer);
+                    stopKbcSpeech();
+                    setTimeout(() => onLevelCleared(false), 380);
+                } else {
+                    showToast(`✅ Difference Found! ${remaining} left`);
+                }
+            } else {
+                session.hearts--;
+                playTone('err');
+                renderDiffView();
+                if (session.hearts <= 0) {
+                    session.locked = true;
+                    clearInterval(session.timer);
+                    stopKbcSpeech();
+                    setTimeout(() => {
+                        openWrongModal();
+                        speakOutcomeAndExplanation(false);
+                    }, 280);
+                } else {
+                    showToast(`❌ Wrong spot! ${session.hearts} heart(s) left`);
+                }
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 6. LEVEL START & QUIZ ANSWER CHECKING
+         * ============================================================================
+         */
+        function startLevel(modeId, level) {
+            clearInterval(session.timer);
+            stopKbcSpeech();
+
+            session.modeId = modeId;
+            session.level = level;
+            session.maxTime = modeId === 'difference' ? 45 : 30;
+            session.timeLeft = session.maxTime;
+            session.locked = false;
+            session.adRevealed = false;
+            session.hearts = 3 + (state.bag.shield > 0 && modeId === 'difference' ? 1 : 0);
+            if (modeId === 'difference' && state.bag.shield > 0) {
+                state.bag.shield--;
+                saveState();
+            }
+
+            document.getElementById('play-level-badge').textContent = `Level ${level} / 100`;
+            document.getElementById('btn-5050').disabled = (modeId === 'difference');
+            document.getElementById('btn-hint').disabled = false;
+            document.getElementById('btn-skip').disabled = false;
+
+            const quizArena = document.getElementById('arena-quiz');
+            const diffArena = document.getElementById('arena-diff');
+
+            if (modeId === 'difference') {
+                quizArena.style.display = 'none';
+                diffArena.classList.add('active');
+                document.getElementById('diff-ad-banner').classList.remove('visible');
+                session.diff = generateDiffScene(level);
+                renderDiffView();
+            } else {
+                diffArena.classList.remove('active');
+                quizArena.style.display = 'flex';
+                document.getElementById('quiz-ad-banner').classList.remove('visible');
+                document.getElementById('quiz-hint-text').style.display = 'none';
+
+                const q = generateQuizQuestion(modeId, level);
+                session.quiz = q;
+
+                document.getElementById('quiz-cat').textContent = q.category;
+                document.getElementById('quiz-streak').textContent = `🔥 Streak: ${session.streak}`;
+                document.getElementById('quiz-question').textContent = q.question;
+
+                const clueBox = document.getElementById('quiz-clue');
+                if (q.clue) {
+                    clueBox.style.display = 'block';
+                    clueBox.textContent = q.clue;
+                } else {
+                    clueBox.style.display = 'none';
+                }
+
+                const optsGrid = document.getElementById('quiz-options');
+                optsGrid.innerHTML = '';
+                const tags = ['A', 'B', 'C', 'D'];
+                q.options.forEach((optText, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'answer-opt';
+                    btn.dataset.idx = idx;
+                    btn.innerHTML = `<span class="opt-tag">${tags[idx]}</span><span>${optText}</span>`;
+                    btn.onclick = () => checkQuizChoice(idx, btn);
+                    optsGrid.appendChild(btn);
+                });
+            }
+
+            showView('view-play');
+            runTimer();
+
+            // Automatically read the question & options aloud in KBC style
+            setTimeout(() => {
+                if (modeId === 'difference') {
+                    speakDiffInstruction(false);
+                } else {
+                    speakCurrentQuestionAndOptions(false);
+                }
+            }, 260);
+        }
+
+        function checkQuizChoice(idx, btn) {
+            if (session.locked) return;
+            stopKbcSpeech();
+            if (idx === session.quiz.answerIndex) {
+                session.locked = true;
+                clearInterval(session.timer);
+                btn.classList.add('correct');
+                session.streak++;
+                playTone('ok');
+                setTimeout(() => onLevelCleared(false), 380);
+            } else {
+                session.locked = true;
+                clearInterval(session.timer);
+                btn.classList.add('wrong');
+                session.streak = 0;
+                playTone('err');
+                setTimeout(() => {
+                    openWrongModal();
+                    speakOutcomeAndExplanation(false);
+                }, 280);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 7. LIFELINES (50/50, HINT & SKIP)
+         * ============================================================================
+         */
+        function activateFiftyFifty() {
+            if (session.locked || session.modeId === 'difference') return;
+            const btns = Array.from(document.querySelectorAll('#quiz-options .answer-opt'));
+            const wrongs = btns.filter(b => Number(b.dataset.idx) !== session.quiz.answerIndex && !b.classList.contains('eliminated'));
+            if (wrongs.length < 2) return;
+
+            if (state.bag.fiftyFifty > 0) {
+                state.bag.fiftyFifty--;
+            } else if (state.coins >= 40) {
+                state.coins -= 40;
+            } else {
+                showToast('Not enough coins! Open Coin Store (+)');
+                return;
+            }
+
+            saveState();
+            playTone('tap');
+            wrongs.slice(0, 2).forEach(b => b.classList.add('eliminated'));
+            document.getElementById('btn-5050').disabled = true;
+            showToast('✂️ 2 wrong answers eliminated!');
+        }
+
+        function activateHint() {
+            if (session.locked) return;
+
+            if (state.bag.hint > 0) {
+                state.bag.hint--;
+            } else if (state.coins >= 30) {
+                state.coins -= 30;
+            } else {
+                showToast('Not enough coins! Open Coin Store (+)');
+                return;
+            }
+
+            saveState();
+            playTone('tap');
+
+            if (session.modeId === 'difference') {
+                const target = session.diff.items.find(it => it.isDiff && !it.found);
+                if (target) {
+                    target.found = true;
+                    renderDiffView();
+                    showToast('🔍 1 Difference Revealed!');
+                    const left = session.diff.items.filter(it => it.isDiff && !it.found).length;
+                    if (left === 0) {
+                        session.locked = true;
+                        clearInterval(session.timer);
+                        setTimeout(() => onLevelCleared(false), 380);
+                    }
+                }
+            } else {
+                const drawer = document.getElementById('quiz-hint-text');
+                drawer.textContent = `💡 Hint: ${session.quiz.hint}`;
+                drawer.style.display = 'block';
+                document.getElementById('btn-hint').disabled = true;
+                showToast('🔍 Hint Unlocked!');
+            }
+        }
+
+        function activateSkipLevel() {
+            if (session.locked) return;
+            const skipCost = 80;
+            if (state.coins < skipCost) {
+                playTone('err');
+                showToast('Need 80 🪙 Coins to Skip Level!');
+                return;
+            }
+
+            state.coins -= skipCost;
+            saveState();
+            session.locked = true;
+            session.adRevealed = true;
+            clearInterval(session.timer);
+            stopKbcSpeech();
+            document.getElementById('btn-skip').disabled = true;
+
+            if (session.modeId === 'difference' && session.diff) {
+                session.diff.items.forEach(it => { if (it.isDiff) it.found = true; });
+                renderDiffView();
+            } else if (session.quiz) {
+                document.querySelectorAll('#quiz-options .answer-opt').forEach(btn => {
+                    if (Number(btn.dataset.idx) === session.quiz.answerIndex) btn.classList.add('correct');
+                });
+            }
+
+            playTone('ok');
+            showToast('⏭️ Spent 80 🪙 — Level Solved!');
+            setTimeout(() => onLevelCleared(true), 450);
+        }
+
+        /**
+         * ============================================================================
+         * 8. WRONG ANSWER & GOOGLE ADSENSE REWARDED VIDEO + COIN UNLOCK FLOW
+         * ============================================================================
+         */
+        let adPurpose = 'reveal';
+        let adSimTimer = null;
+
+        function openWrongModal() {
+            const isDiff = session.modeId === 'difference';
+            document.getElementById('wrong-icon').textContent = isDiff ? '💔' : '❌';
+            document.getElementById('wrong-heading').textContent = isDiff ? 'Out of Chances!' : 'Galat Jawab! (Wrong Answer)';
+            document.getElementById('wrong-desc').innerHTML = isDiff
+                ? 'Saare differences aur explanation dekhne ke liye <strong>Ads Video</strong> dekhein, ya <strong>50 Coins</strong> se turant unlock karein, ya direct <strong>Retry Level</strong> karein!'
+                : 'Sahi jawab aur poora <strong>Explanation</strong> janne ke liye <strong>Ads Video</strong> dekhein, ya <strong>50 Coins</strong> use karke turant unlock karein, ya bina ad dekhe direct <strong>Retry Level</strong> karke phir se try karein!';
+            document.getElementById('ad-fail-notice').style.display = 'none';
+            document.getElementById('btn-ad-reveal').textContent = '📺 Watch Ad to See Answer & Explanation';
+            document.getElementById('btn-coin-reveal').textContent = `🪙 Unlock Answer with Coins (50 🪙) • Bal: ${state.coins}`;
+            document.getElementById('modal-wrong').classList.add('active');
+        }
+
+        function unlockAnswerWithCoins() {
+            const cost = 50;
+            if (state.coins < cost) {
+                playTone('err');
+                showToast('Not enough coins — Watch Ad or Get Coins in Store');
+                return;
+            }
+            state.coins -= cost;
+            saveState();
+            unlockAnswerFromAd('coins');
+        }
+
+        function startRewardedAd(purpose) {
+            adPurpose = purpose;
+            document.getElementById('ad-fail-notice').style.display = 'none';
+
+            if (document.getElementById('chk-sim-ad-fail') && document.getElementById('chk-sim-ad-fail').checked) {
+                onAdFailedToLoad();
+                return;
+            }
+
+            let adSdkTriggered = false;
+            try {
+                if (typeof window.adBreak === 'function') {
+                    window.adBreak({
+                        type: 'reward',
+                        name: purpose === 'reveal' ? 'reveal_answer' : 'free_coins',
+                        beforeReward: (showAd) => {
+                            adSdkTriggered = true;
+                            showAd();
+                        },
+                        adViewed: () => {
+                            if (adPurpose === 'reveal') unlockAnswerFromAd('ad');
+                            else grantFreeAdCoins();
+                        },
+                        adDismissed: () => {
+                            onAdFailedToLoad();
+                        }
+                    });
+                }
+            } catch (e) { /* Fallback to built-in sponsor player */ }
+
+            setTimeout(() => {
+                if (!adSdkTriggered) {
+                    launchSponsorAdPlayer(purpose);
+                }
+            }, 180);
+        }
+
+        function onAdFailedToLoad() {
+            playTone('err');
+            document.getElementById('ad-fail-notice').style.display = 'block';
+            document.getElementById('btn-ad-reveal').textContent = '🔁 Try Again (Ad)';
+            showToast('⚠️ Ad video load nahi hua!');
+        }
+
+        function launchSponsorAdPlayer(purpose) {
+            const modal = document.getElementById('modal-ad-player');
+            const timerTxt = document.getElementById('ad-timer-text');
+            const barFg = document.getElementById('ad-bar-fg');
+            const claimWrap = document.getElementById('ad-claim-wrap');
+            const caption = document.getElementById('ad-player-caption');
+
+            caption.innerHTML = purpose === 'reveal'
+                ? 'Video poora hone par <strong>Sahi Jawab aur Explanation</strong> turant unlock ho jayega!'
+                : 'Video poora hone par <strong>+200 Free Coins</strong> turant milenge!';
+
+            claimWrap.style.display = 'none';
+            barFg.style.width = '0%';
+            modal.classList.add('active');
+
+            let elapsed = 0;
+            const totalDuration = 3000;
+            timerTxt.textContent = 'Reward in 3s';
+            clearInterval(adSimTimer);
+
+            adSimTimer = setInterval(() => {
+                elapsed += 150;
+                const pct = Math.min(100, (elapsed / totalDuration) * 100);
+                barFg.style.width = `${pct}%`;
+                const secsLeft = Math.max(0, Math.ceil((totalDuration - elapsed) / 1000));
+                if (secsLeft > 0) {
+                    timerTxt.textContent = `Reward in ${secsLeft}s`;
+                } else {
+                    clearInterval(adSimTimer);
+                    timerTxt.textContent = 'Reward Ready!';
+                    claimWrap.style.display = 'block';
+                }
+            }, 150);
+        }
+
+        function claimAdReward() {
+            clearInterval(adSimTimer);
+            document.getElementById('modal-ad-player').classList.remove('active');
+            if (adPurpose === 'reveal') {
+                unlockAnswerFromAd('ad');
+            } else {
+                grantFreeAdCoins();
+            }
+        }
+
+        function unlockAnswerFromAd(source = 'ad') {
+            document.getElementById('modal-wrong').classList.remove('active');
+            session.adRevealed = true;
+            session.locked = false;
+            playTone('ok');
+
+            const sourceLabel = source === 'coins'
+                ? '✅ 50 Coins Used: Sahi Jawab & Explanation Unlocked!'
+                : '✅ Ad Reward: Sahi Jawab & Explanation Unlocked!';
+
+            if (session.modeId === 'difference') {
+                session.hearts = Math.max(1, session.hearts);
+                document.getElementById('diff-unlock-badge').textContent = sourceLabel;
+                document.getElementById('diff-ad-explain-text').textContent = `💡 Explanation: ${session.diff.explain}`;
+                document.getElementById('diff-ad-banner').classList.add('visible');
+                renderDiffView();
+                showToast('✅ Differences & Explanation Unlocked!');
+                speakUnlockedAnswerExplanation();
+            } else {
+                const q = session.quiz;
+                const letters = ['A', 'B', 'C', 'D'];
+                document.getElementById('quiz-unlock-badge').textContent = sourceLabel;
+                document.getElementById('quiz-ad-answer-text').textContent =
+                    `Sahi Jawab — Option ${letters[q.answerIndex]}: ${q.options[q.answerIndex]}`;
+                document.getElementById('quiz-ad-explain-text').textContent =
+                    `💡 Explanation: ${q.explain}`;
+                document.getElementById('quiz-ad-banner').classList.add('visible');
+
+                document.querySelectorAll('#quiz-options .answer-opt').forEach(btn => {
+                    btn.classList.remove('wrong');
+                    if (Number(btn.dataset.idx) === q.answerIndex) {
+                        btn.classList.add('correct');
+                    }
+                });
+                showToast('✅ Sahi Jawab & Explanation Unlocked!');
+                speakUnlockedAnswerExplanation();
+            }
+        }
+
+        function grantFreeAdCoins() {
+            state.coins += 200;
+            saveState();
+            playTone('win');
+            triggerCoinBurst(200);
+            showToast('🪙 +200 Free Coins Credited!');
+            openStore();
+        }
+
+        /**
+         * ============================================================================
+         * 9. COIN STORE & PURCHASES
+         * ============================================================================
+         */
+        let pendingPack = { coins: 500, inr: 10 };
+
+        function openStore() {
+            playTone('tap');
+            refreshStoreUI();
+            document.getElementById('modal-store').classList.add('active');
+        }
+
+        function closeStore() {
+            playTone('tap');
+            document.getElementById('modal-store').classList.remove('active');
+        }
+
+        function switchShopTab(tab) {
+            playTone('tap');
+            const isPower = tab === 'power';
+            document.getElementById('tab-power').classList.toggle('active', isPower);
+            document.getElementById('tab-packs').classList.toggle('active', !isPower);
+            document.getElementById('panel-power').style.display = isPower ? 'grid' : 'none';
+            document.getElementById('panel-packs').style.display = isPower ? 'none' : 'grid';
+        }
+
+        function refreshStoreUI() {
+            document.getElementById('store-coins').textContent = state.coins;
+            document.getElementById('own-5050').textContent = `Owned: ${state.bag.fiftyFifty}`;
+            document.getElementById('own-hint').textContent = `Owned: ${state.bag.hint}`;
+            document.getElementById('own-shield').textContent = `Owned: ${state.bag.shield}`;
+            document.getElementById('own-theme').textContent = state.themeUnlocked ? (state.themeActive ? 'Equipped' : 'Owned') : 'Locked';
+            document.getElementById('btn-theme-action').textContent = state.themeUnlocked
+                ? (state.themeActive ? 'Switch to Purple' : 'Equip Gold Theme')
+                : 'Unlock (300 🪙)';
+        }
+
+        function purchaseItem(key, cost) {
+            if (state.coins < cost) {
+                playTone('err');
+                showToast('⚠️ Not enough coins! Watch Ad or Buy Coins');
+                return;
+            }
+            state.coins -= cost;
+            state.bag[key] = (state.bag[key] || 0) + 1;
+            saveState();
+            refreshStoreUI();
+            playTone('ok');
+            showToast('✅ Item purchased & added to bag!');
+        }
+
+        function toggleOrBuyTheme() {
+            if (state.themeUnlocked) {
+                state.themeActive = !state.themeActive;
+                applyThemeClass();
+                saveState();
+                refreshStoreUI();
+                playTone('tap');
+                showToast(state.themeActive ? '👑 Royal Gold Theme Equipped!' : '💜 Royal Purple Theme Equipped!');
+                return;
+            }
+            if (state.coins < 300) {
+                playTone('err');
+                showToast('⚠️ Need 300 Coins to unlock Royal Gold Theme!');
+                return;
+            }
+            state.coins -= 300;
+            state.themeUnlocked = true;
+            state.themeActive = true;
+            applyThemeClass();
+            saveState();
+            refreshStoreUI();
+            playTone('win');
+            showToast('👑 Royal Gold Theme Unlocked!');
+        }
+
+        function openPackConfirm(coins, inr) {
+            playTone('tap');
+            pendingPack = { coins, inr };
+            document.getElementById('pack-confirm-title').textContent = `${coins.toLocaleString()} Coins Pack (₹${inr})`;
+            document.getElementById('pack-confirm-desc').textContent = `Add ${coins.toLocaleString()} Coins to your Ratna Wallet for ₹${inr}?`;
+            document.getElementById('modal-pack-confirm').classList.add('active');
+        }
+
+        function closePackConfirm() {
+            playTone('tap');
+            document.getElementById('modal-pack-confirm').classList.remove('active');
+        }
+
+        function completePackPurchase() {
+            document.getElementById('modal-pack-confirm').classList.remove('active');
+            state.coins += pendingPack.coins;
+            saveState();
+            refreshStoreUI();
+            playTone('win');
+            triggerCoinBurst(pendingPack.coins);
+            showToast(`✅ +${pendingPack.coins.toLocaleString()} Coins Added!`);
+        }
+
+        function runTimer() {
+            clearInterval(session.timer);
+            const barEl = document.getElementById('play-timer-fill');
+            if (barEl) barEl.style.width = '100%';
+
+            session.timer = setInterval(() => {
+                if (session.locked) {
+                    clearInterval(session.timer);
+                    return;
+                }
+                session.timeLeft = Math.max(0, session.timeLeft - 0.25);
+                if (barEl) {
+                    barEl.style.width = `${(session.timeLeft / session.maxTime) * 100}%`;
+                }
+                if (session.timeLeft <= 0) {
+                    clearInterval(session.timer);
+                    session.locked = true;
+                    session.streak = 0;
+                    playTone('err');
+                    document.getElementById('modal-timeout').classList.add('active');
+                }
+            }, 250);
+        }
+
+        function onLevelCleared(wasSkipped = false) {
+            playTone('win');
+            const elapsed = Math.max(1, Math.round(session.maxTime - session.timeLeft));
+            const ratio = session.timeLeft / session.maxTime;
+            const stars = (session.adRevealed || wasSkipped) ? 1 : (ratio > 0.5 ? 3 : (ratio > 0.22 ? 2 : 1));
+
+            const modeObj = state.modes[session.modeId];
+            const isFirstClear = !modeObj.stars[session.level];
+
+            let baseCoins = 0;
+            let bonusCoins = 0;
+            let breakdownText = '';
+
+            if (wasSkipped) {
+                baseCoins = 0;
+                bonusCoins = 0;
+                breakdownText = 'Skipped with Coins: +0 🪙 (Full Explanation Unlocked)';
+            } else if (isFirstClear) {
+                baseCoins = 25;
+                const hasSpeedOrFullBonus = (ratio > 0.45) || (session.modeId === 'difference' ? session.hearts >= 3 : session.streak >= 2);
+                bonusCoins = hasSpeedOrFullBonus ? 10 : 0;
+                breakdownText = bonusCoins > 0
+                    ? `Right Answer: +25 🪙 • Speed/Streak Bonus: +10 🪙`
+                    : `Right Answer (First Clear): +25 🪙`;
+            } else {
+                baseCoins = 10;
+                bonusCoins = 0;
+                breakdownText = `Right Answer (Replay Clear): +10 🪙`;
+            }
+
+            const coinsWon = baseCoins + bonusCoins;
+
+            if (stars > (modeObj.stars[session.level] || 0)) {
+                modeObj.stars[session.level] = stars;
+            }
+            if (session.level >= modeObj.unlocked && session.level < 100) {
+                modeObj.unlocked = session.level + 1;
+            }
+
+            if (coinsWon > 0) {
+                state.coins += coinsWon;
+                triggerCoinBurst(coinsWon);
+            }
+            saveState();
+
+            const explainText = session.modeId === 'difference'
+                ? session.diff.explain
+                : session.quiz.explain;
+
+            document.getElementById('win-heading').textContent = `Level ${session.level} Cleared!`;
+            document.getElementById('win-sub').textContent = session.level === 100 ? '🎉 All 100 Levels Completed!' : 'Level & Coins Saved!';
+            document.getElementById('win-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+            document.getElementById('win-coin-breakdown').textContent = breakdownText;
+            document.getElementById('win-explain-text').textContent = `💡 Explanation: ${explainText}`;
+            document.getElementById('win-coins').textContent = `+${coinsWon} 🪙`;
+            document.getElementById('win-time').textContent = `⏱ ${elapsed}s`;
+
+            document.getElementById('modal-win').classList.add('active');
+            speakOutcomeAndExplanation(true);
+        }
+
+        let burstHandle = null;
+        function triggerCoinBurst(amount) {
+            const el = document.getElementById('coin-burst-popup');
+            if (!el) return;
+            el.textContent = `+${amount} Coins 🪙`;
+            el.classList.remove('active');
+            void el.offsetWidth;
+            el.classList.add('active');
+            clearTimeout(burstHandle);
+            burstHandle = setTimeout(() => el.classList.remove('active'), 1400);
+        }
+
+        function goNextLevel() {
+            stopKbcSpeech();
+            document.getElementById('modal-win').classList.remove('active');
+            if (session.level < 100) {
+                startLevel(session.modeId, session.level + 1);
+            } else {
+                openLevelMap(session.modeId);
+            }
+        }
+
+        function retryLevel() {
+            stopKbcSpeech();
+            document.getElementById('modal-timeout').classList.remove('active');
+            document.getElementById('modal-wrong').classList.remove('active');
+            startLevel(session.modeId, session.level);
+        }
+
+        let toastHandle = null;
+        function showToast(text) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = text;
+            el.classList.add('show');
+            clearTimeout(toastHandle);
+            toastHandle = setTimeout(() => el.classList.remove('show'), 2200);
+        }
+
+                // YouTube Playables & Browser Visibility Audio Safety
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                stopKbcSpeech();
+            }
+        });
+
+        // Safe Boot whether DOMContentLoaded already fired or not
+        function initApp() {
+            loadState();
+            syncHeaderAndDailyUI();
+            renderHomeCards();
+            runSplashLoader();
+
+            const c1 = document.getElementById('canvas-orig');
+            const c2 = document.getElementById('canvas-diff');
+            if (c1) c1.addEventListener('click', (e) => onCanvasClick(e, c1));
+            if (c2) c2.addEventListener('click', (e) => onCanvasClick(e, c2));
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
